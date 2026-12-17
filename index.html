@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What&#39;s For Dinner?</title>
+<meta name="theme-color" content="#c8243a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Dinner">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a chunky cherry-red slot machine centred on a mint counter, with the shared list as a recipe-card drawer below it. Single committed theme. */
+:root {
+  --counter: #cfe9da;
+  --counter-deep: #a9d4bd;
+  --cherry: #c8243a;
+  --cherry-dark: #8f1426;
+  --chrome: #f6f3ec;
+  --ink: #1d1a1f;
+  --mustard: #f3b23a;
+  --muted: #5d5a61;
+  --display: "Bungee", "Arial Black", Impact, sans-serif;
+  --body: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --cell: 64px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  background: var(--counter);
+  background-image: radial-gradient(var(--counter-deep) 1.2px, transparent 1.4px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.45;
+  min-height: 100%;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; display: grid; gap: 28px; }
+
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 7vw, 3.2rem); line-height: 1; margin: 0; color: var(--cherry); text-shadow: 3px 3px 0 var(--ink); letter-spacing: .02em; }
+.tagline { margin: 6px 0 0; color: var(--muted); font-weight: 600; }
+.spin-deco { height: 46px; width: auto; flex: none; color: var(--chrome); }
+
+.mode { display: inline-flex; background: var(--ink); border-radius: 999px; padding: 4px; gap: 4px; }
+.mode button { border: 0; background: transparent; color: var(--chrome); padding: 8px 16px; border-radius: 999px; font-weight: 800; }
+.mode button[aria-pressed="true"] { background: var(--mustard); color: var(--ink); }
+
+.note { font-size: .9rem; background: var(--chrome); border: 2px dashed var(--ink); border-radius: 10px; padding: 8px 12px; margin: 0; }
+.note[hidden] { display: none; }
+
+/* Machine */
+.machine { background: var(--cherry); border: 4px solid var(--ink); border-radius: 28px; box-shadow: 8px 8px 0 var(--ink); padding: 20px; display: grid; gap: 16px; }
+.marquee { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--chrome); }
+.marquee strong { font-family: var(--display); font-weight: 400; font-size: 1.15rem; letter-spacing: .04em; }
+.bulbs { display: flex; gap: 6px; }
+.bulbs i { width: 10px; height: 10px; border-radius: 50%; background: var(--mustard); border: 2px solid var(--ink); }
+.spinning .bulbs i { animation: blink .5s steps(2) infinite; }
+.spinning .bulbs i:nth-child(2n) { animation-delay: .25s; }
+@keyframes blink { 50% { background: var(--chrome); } }
+
+.reels { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 10px; }
+.reel { display: grid; gap: 6px; min-width: 0; position: relative; }
+.window.choosable { cursor: pointer; }
+.choosable-label { cursor: pointer; }
+.window.choosable:hover { border-color: var(--mustard); }
+.picker { position: absolute; z-index: 5; top: 26px; left: 0; right: 0; background: #fff; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink); padding: 8px; display: grid; gap: 4px; max-height: 280px; overflow-y: auto; }
+.picker p { margin: 2px 4px 4px; font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.picker button { text-align: left; border: 0; background: transparent; border-radius: 8px; padding: 7px 10px; font-weight: 600; }
+.picker button:hover, .picker button:focus-visible { background: var(--counter); }
+.picker button[aria-current="true"] { background: var(--mustard); font-weight: 800; }
+.picker button.clear { color: var(--cherry-dark); font-weight: 800; border-top: 2px dashed var(--counter-deep); border-radius: 0 0 8px 8px; }
+.reel-label { font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--chrome); text-align: center; }
+.window { position: relative; height: calc(var(--cell) * 3); overflow: hidden; background: var(--chrome); border: 3px solid var(--ink); border-radius: 14px; }
+.window::before, .window::after { content: ""; position: absolute; left: 0; right: 0; height: var(--cell); z-index: 2; pointer-events: none; }
+.window::before { top: 0; background: linear-gradient(var(--chrome), rgba(246,243,236,.55)); }
+.window::after { bottom: 0; background: linear-gradient(rgba(246,243,236,.55), var(--chrome)); }
+.payline { position: absolute; left: 0; right: 0; top: var(--cell); height: var(--cell); border-block: 2px solid var(--cherry); z-index: 1; pointer-events: none; }
+.strip { will-change: transform; }
+.cell { height: var(--cell); display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 8px; font-weight: 800; line-height: 1.1; font-size: clamp(.82rem, 2.6vw, 1.05rem); overflow-wrap: anywhere; }
+.cell.blank { color: var(--muted); font-family: var(--display); font-weight: 400; font-size: 1.6rem; }
+.lock { justify-self: center; border: 2px solid var(--ink); background: var(--chrome); border-radius: 999px; padding: 3px 12px; font-size: .8rem; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }
+.lock[aria-pressed="true"] { background: var(--mustard); }
+.lock svg { width: 14px; height: 14px; }
+.lock-spacer { height: 28px; }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+.spin { font-family: var(--display); font-weight: 400; font-size: 1.6rem; letter-spacing: .06em; background: var(--mustard); color: var(--ink); border: 4px solid var(--ink); border-radius: 18px; padding: 10px 40px; box-shadow: 0 6px 0 var(--ink); transition: transform .08s, box-shadow .08s; }
+.spin:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
+.spin:disabled { opacity: .6; cursor: wait; }
+.hint { color: var(--chrome); font-size: .85rem; font-weight: 600; }
+.browse { background: transparent; border: 0; color: var(--chrome); font-size: .85rem; font-weight: 700; padding: 2px 4px; text-decoration: underline; text-underline-offset: 3px; }
+.browse:hover { color: var(--mustard); }
+.header-right { display: flex; align-items: center; gap: 8px; }
+.settings { position: relative; }
+.gear { position: relative; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--ink); color: var(--chrome); display: grid; place-items: center; padding: 0; }
+.gear svg { width: 22px; height: 22px; }
+.gear:hover, .gear[aria-expanded="true"] { background: var(--mustard); color: var(--ink); }
+.gear.on::after { content: ""; position: absolute; top: 0; right: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--mustard); border: 2px solid var(--ink); }
+.settings-panel { position: absolute; right: 0; top: 48px; z-index: 10; width: 250px; background: #fff; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink); padding: 12px 14px; display: grid; gap: 6px; }
+.settings-panel h2 { margin: 0; font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.settings-panel p { margin: 0; font-size: .8rem; color: var(--muted); }
+header { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 14px; row-gap: 8px; }
+header > div:first-child { display: contents; }
+header h1 { grid-column: 1 / -1; }
+header .tagline { grid-column: 1; margin: 0; color: #3d3a41; }
+header .header-right { grid-column: 2; gap: 6px; }
+header .mode { padding: 3px; gap: 3px; }
+header .mode button { padding: 5px 12px; font-size: .88rem; }
+header .gear { width: 32px; height: 32px; }
+header .gear svg { width: 18px; height: 18px; }
+.settings-panel { top: 40px; }
+@media (max-width: 520px) { header { grid-template-columns: 1fr; } header .header-right { grid-column: 1; } }
+.setting { display: grid; gap: 4px; }
+.setting + .setting { border-top: 2px dashed var(--counter-deep); padding-top: 10px; margin-top: 4px; }
+.recent-toggle { color: var(--ink); font-size: .95rem; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.recent-toggle input { accent-color: var(--mustard); width: 15px; height: 15px; margin: 0; cursor: pointer; }
+.browse:disabled { opacity: .6; cursor: wait; }
+.matches-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.result .matches-head h2 { font-size: 1.2rem; }
+.matches { list-style: none; margin: 0; padding: 0 4px 0 0; display: grid; gap: 6px; max-height: 340px; overflow-y: auto; }
+.matches li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; background: #fff; border: 2px solid var(--ink); border-radius: 10px; }
+.m-body { display: grid; gap: 2px; min-width: 0; }
+.matches .chip { font-size: .7rem; padding: 1px 7px; }
+.m-name { font-weight: 800; }
+.m-note { font-size: .85rem; color: var(--muted); }
+
+.result { background: var(--chrome); border: 3px solid var(--ink); border-radius: 16px; padding: 14px 16px; display: grid; gap: 8px; }
+.result[hidden] { display: none; }
+.result h2 { margin: 0; font-size: 1.5rem; line-height: 1.15; text-wrap: balance; }
+.result .meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.result p { margin: 0; color: var(--muted); }
+.result .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.result.empty h2 { font-size: 1.1rem; }
+
+.chip { display: inline-block; font-size: .78rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; border: 2px solid var(--ink); background: #fff; }
+.chip.out { background: #ffd7dc; }
+.chip.in { background: #fde6b4; }
+.chip.example { background: transparent; border-style: dashed; color: var(--muted); }
+
+.btn { border: 2px solid var(--ink); background: #fff; border-radius: 10px; padding: 7px 14px; font-weight: 800; }
+.btn.primary { background: var(--ink); color: var(--chrome); }
+.btn.small { padding: 3px 10px; font-size: .85rem; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Recent */
+.recent { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .9rem; }
+.recent b { font-weight: 800; }
+.recent span.pill { background: var(--chrome); border: 2px solid var(--ink); border-radius: 999px; padding: 2px 10px; }
+
+/* List drawer */
+.drawer { background: var(--chrome); border: 3px solid var(--ink); border-radius: 20px; box-shadow: 6px 6px 0 var(--ink); padding: 18px; display: grid; gap: 16px; }
+.drawer-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.drawer h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.3rem; }
+.tabs { display: inline-flex; gap: 6px; }
+.tabs button { border: 2px solid var(--ink); background: #fff; border-radius: 999px; padding: 4px 12px; font-weight: 800; font-size: .9rem; }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--chrome); }
+
+form.add { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 14px; }
+form.add .full { grid-column: 1 / -1; }
+form.add label { display: grid; gap: 3px; font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+form.add input, form.add select { border: 2px solid var(--ink); border-radius: 8px; padding: 7px 9px; background: var(--chrome); font-size: 1rem; text-transform: none; letter-spacing: 0; font-weight: 400; }
+form.add .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.form-title { margin: 0; font-weight: 800; }
+
+ul.items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+ul.items li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 12px; background: #fff; border: 2px solid var(--ink); border-radius: 12px; }
+ul.items .name { font-weight: 800; }
+ul.items .sub { grid-column: 1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .85rem; color: var(--muted); }
+ul.items .row-actions { grid-row: 1 / span 2; grid-column: 2; display: flex; gap: 6px; }
+.cuisine-field { display: grid; gap: 6px; }
+.cuisine-field > span { font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+.cuisine-field small { font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tags button { border: 2px solid var(--ink); background: var(--chrome); border-radius: 999px; padding: 3px 11px; font-size: .85rem; font-weight: 700; }
+.tags button[aria-pressed="true"] { background: var(--mustard); }
+.tags button[aria-pressed="true"]::before { content: "✓ "; }
+.tag-add { display: flex; gap: 6px; }
+.tag-add input { flex: 1; min-width: 0; border: 2px solid var(--ink); border-radius: 8px; padding: 6px 9px; background: var(--chrome); font-size: 1rem; }
+ul.items li > form.add { grid-column: 1 / -1; margin-top: 6px; border: 3px solid var(--mustard); }
+ul.items li.just-saved { background: #fff4d1; }
+ul.items li { transition: background .6s; }
+.f-msg { font-size: .9rem; font-weight: 700; }
+.f-msg.error { color: var(--cherry-dark); }
+.empty-state { text-align: center; padding: 20px 10px; color: var(--muted); display: grid; gap: 10px; justify-items: center; }
+.drawer-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; font-size: .85rem; color: var(--muted); }
+
+@media (max-width: 520px) {
+  :root { --cell: 56px; }
+  .reels { grid-template-columns: 1fr 1fr; }
+  .reel.final { grid-column: 1 / -1; }
+  .reel.final .lock-spacer { display: none; }
+  form.add { grid-template-columns: 1fr; }
+  .machine { padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinning .bulbs i { animation: none; }
+}
+/* Phone layout */
+.thumbs { display: none; gap: 8px; flex: none; }
+.thumb { width: 40px; height: 40px; border-radius: 11px; border: 2.5px solid var(--ink); display: grid; place-items: center; padding: 0; box-shadow: 0 3px 0 var(--ink); }
+.thumb svg { width: 20px; height: 20px; }
+.thumb.up { background: #fff; color: var(--ink); }
+.thumb.down { background: var(--ink); color: var(--chrome); }
+.thumb.down svg { transform: rotate(180deg); }
+.thumb:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+.ctrl-thumb { display: none; width: 46px; height: 46px; border-radius: 13px; }
+.ctrl-thumb svg { width: 22px; height: 22px; }
+.mini-lock { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ink); background: var(--chrome); color: var(--ink); padding: 0; }
+.mini-lock svg { width: 12px; height: 12px; }
+.mini-lock.on { background: var(--mustard); }
+@media (max-width: 520px) {
+  .wrap { padding: 16px 14px 32px; gap: 18px; }
+  h1 { font-size: 2.15rem; }
+  header { grid-template-columns: 1fr auto; row-gap: 8px; column-gap: 10px; position: relative; }
+  header h1 { grid-column: 1 / -1; grid-row: 1; padding-right: 38px; }
+  header .header-right { display: contents; }
+  header .settings { position: absolute; top: 2px; right: 0; }
+  header .tagline { grid-column: 1; grid-row: 2; align-self: center; font-size: .95rem; line-height: 1.3; }
+  header .mode { grid-column: 2; grid-row: 2; justify-self: end; }
+  header .mode button { padding: 5px 11px; font-size: .84rem; }
+  header .gear { width: 28px; height: 28px; }
+  header .gear svg { width: 16px; height: 16px; }
+  .settings-panel { top: 36px; }
+  .tag-long { display: none; }
+  :root { --cell: 46px; }
+  .machine { padding: 12px 12px 16px; gap: 12px; border-radius: 22px; box-shadow: 6px 6px 0 var(--ink); }
+  .marquee strong { font-size: .95rem; white-space: nowrap; }
+  .bulbs i:nth-child(n+3) { display: none; }
+  .reels { gap: 12px 8px; }
+  .reel { gap: 4px; }
+  .cell { font-size: .95rem; }
+  .reel > .lock { display: none; }
+  .reel-label { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .spin { font-size: 1.4rem; padding: 8px 34px; }
+  .spin-deco { height: 40px; }
+  .result.pick, .result.decided { display: none !important; }
+  .machine.picked .spin-deco { display: none; }
+  .machine.picked .ctrl-thumb { display: grid; }
+}
+.enjoy { position: fixed; inset: 0; z-index: 50; background: var(--cherry); background-image: radial-gradient(rgba(0,0,0,.12) 1.2px, transparent 1.4px); background-size: 22px 22px; display: grid; place-items: center; padding: 24px; }
+.enjoy-card { text-align: center; display: grid; gap: 14px; justify-items: center; }
+.enjoy-top { margin: 0; font-family: var(--display); color: var(--chrome); font-size: 1.25rem; letter-spacing: .05em; }
+.enjoy-name { margin: 0; font-family: var(--display); font-weight: 400; color: var(--mustard); font-size: clamp(2.4rem, 13vw, 4rem); line-height: 1.05; text-shadow: 4px 4px 0 var(--ink); overflow-wrap: anywhere; }
+.enjoy-deco { width: 72px; height: 72px; color: var(--chrome); margin-top: 10px; }
+.enjoy-again { margin-top: 24px; font-family: var(--display); font-weight: 400; font-size: 1.4rem; letter-spacing: .06em; background: var(--mustard); color: var(--ink); border: 4px solid var(--ink); border-radius: 18px; padding: 8px 30px; box-shadow: 0 6px 0 var(--ink); }
+.enjoy-again:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
+.welcome-title { font-size: clamp(2.6rem, 14vw, 4.4rem); }
+.enjoy-back { margin-top: 24px; background: transparent; border: 2px solid var(--chrome); color: var(--chrome); border-radius: 999px; padding: 6px 22px; font-weight: 800; }
+@media (max-width: 375px) { header .mode button { padding: 4px 9px; font-size: .8rem; } }
+@media (min-width: 521px) { .tag-short, .mini-lock { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>What's For Dinner?</h1>
+      <p class="tagline"><span class="tag-long">Can't decide what's for dinner? Spin for a suggestion.</span><span class="tag-short">Spin for a suggestion.</span></p>
+    </div>
+    <div class="header-right">
+      <div class="mode" role="group" aria-label="Going out or staying in">
+        <button type="button" id="mode-out" aria-pressed="true">Go out</button>
+        <button type="button" id="mode-in" aria-pressed="false">Stay in</button>
+      </div>
+      <div class="settings">
+        <button type="button" class="gear" id="settings-btn" aria-haspopup="true" aria-expanded="false" aria-controls="settings-panel" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="3.4 3.28"/><circle cx="12" cy="12" r="5.4" fill="none" stroke="currentColor" stroke-width="3.2"/></svg></button>
+        <div class="settings-panel" id="settings-panel" hidden>
+          <h2>Settings</h2>
+          <div class="setting">
+            <label class="recent-toggle" for="show-matches"><input type="checkbox" id="show-matches"> Show all matches</label>
+            <p>Lists everything that fits the reels you've locked, so you can pick one yourself.</p>
+          </div>
+          <div class="setting">
+            <label class="recent-toggle" for="include-recent"><input type="checkbox" id="include-recent"> Include recent picks</label>
+            <p>When on, Spin can land on meals you picked in the last 4 days.</p>
+          </div>
+          <div class="setting">
+            <label class="recent-toggle" for="secret-mode"><input type="checkbox" id="secret-mode" autocomplete="off"> Secret Mode 👀</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <p class="note" id="status" hidden></p>
+
+  <section class="machine" id="machine" aria-label="Dinner slot machine">
+    <div class="marquee">
+      <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <strong id="marquee-text">Tonight we're going out</strong>
+      <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="reels" id="reels"></div>
+    <div class="controls">
+      <svg class="spin-deco" viewBox="2 0 50 100" aria-hidden="true"><g fill="currentColor"><rect x="4" y="2" width="12" height="40" rx="6"/><rect x="21" y="2" width="12" height="40" rx="6"/><rect x="38" y="2" width="12" height="40" rx="6"/><path d="M4 34 H50 V44 C50 54 42 59 35 60 L35 92 C35 99 19 99 19 92 L19 60 C12 59 4 54 4 44 Z"/></g></svg>
+      <button type="button" class="thumb down ctrl-thumb" id="t-down" aria-label="Not tonight" title="Not tonight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></button>
+      <button type="button" class="spin" id="spin">Spin</button>
+      <button type="button" class="thumb up ctrl-thumb" id="t-up" aria-label="We're going!" title="We're going!"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></button>
+      <svg class="spin-deco" viewBox="58 0 38 100" aria-hidden="true"><path fill="currentColor" d="M62 2 C86 6 94 34 90 60 L82 60 L82 92 C82 99 66 99 66 92 L66 60 L62 60 Z"/></svg>
+    </div>
+    <div class="result" id="result" hidden aria-live="polite"></div>
+  </section>
+
+  <div class="recent" id="recent"></div>
+
+  <section class="drawer" aria-labelledby="list-title">
+    <div class="drawer-head">
+      <h2 id="list-title">Our list</h2>
+      <div class="tabs" role="group" aria-label="Which list to show">
+        <button type="button" id="tab-out" aria-pressed="true">Restaurants</button>
+        <button type="button" id="tab-in" aria-pressed="false">Home meals</button>
+      </div>
+    </div>
+
+    <div id="form-home"><form class="add" id="form" autocomplete="off">
+      <p class="form-title full" id="form-title">Add a restaurant</p>
+      <label class="full" for="f-name">Name
+        <input id="f-name" name="name" required maxlength="80" placeholder="e.g. Pho Saigon">
+      </label>
+      <div class="cuisine-field full" role="group" aria-labelledby="cuisine-legend">
+        <span id="cuisine-legend">Cuisines <small>(tap all that fit)</small></span>
+        <div class="tags" id="cuisine-tags"></div>
+        <div class="tag-add">
+          <input id="f-cuisine-new" maxlength="40" list="cuisine-list" placeholder="Add a cuisine, e.g. Vietnamese" aria-label="New cuisine">
+          <button type="button" class="btn small" id="cuisine-add">Add</button>
+        </div>
+      </div>
+      <div class="cuisine-field full" role="group" aria-labelledby="place-legend" id="place-label">
+        <span id="place-legend">Where <small>(tap all that fit)</small></span>
+        <div class="tags" id="place-tags"></div>
+        <div class="tag-add">
+          <input id="f-place" maxlength="40" list="place-list" placeholder="Add a place, e.g. Downtown" aria-label="New place">
+          <button type="button" class="btn small" id="place-add">Add</button>
+        </div>
+      </div>
+      <label for="f-effort" id="effort-label" hidden>Effort
+        <select id="f-effort" name="effort">
+          <option>Low</option>
+          <option>Medium</option>
+          <option>High</option>
+        </select>
+      </label>
+      <label class="full" for="f-notes">Notes
+        <input id="f-notes" name="notes" maxlength="160" placeholder="Order the garlic noodles">
+      </label>
+      <div class="row full">
+        <button type="submit" class="btn primary" id="f-submit">Add to list</button>
+        <button type="button" class="btn" id="f-next" hidden>Save &amp; edit next</button>
+        <button type="button" class="btn" id="f-cancel" hidden>Cancel</button>
+        <span id="f-msg" class="f-msg" role="status" aria-live="polite"></span>
+      </div>
+    </form></div>
+    <datalist id="cuisine-list"></datalist>
+    <datalist id="place-list"></datalist>
+
+    <ul class="items" id="items"></ul>
+    <div class="drawer-foot">
+      <span id="count"></span>
+      <button type="button" class="btn small" id="clear-examples" hidden>Remove example entries</button>
+    </div>
+  </section>
+</div>
+
+<script src="config.js"></script>
+<div class="enjoy" id="enjoy" role="dialog" aria-modal="true" aria-labelledby="enjoy-name" hidden>
+  <div class="enjoy-card">
+    <p class="enjoy-top">Bon Appétit!</p>
+    <h2 class="enjoy-name" id="enjoy-name"></h2>
+    <svg class="enjoy-deco" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor"><rect x="6" y="2" width="9" height="40" rx="4.5"/><rect x="19" y="2" width="9" height="40" rx="4.5"/><rect x="32" y="2" width="9" height="40" rx="4.5"/><path d="M6 34 H41 V44 C41 52 35 57 29 58 L29 92 C29 99 18 99 18 92 L18 58 C12 57 6 52 6 44 Z"/><path d="M62 2 C86 6 94 34 90 60 L82 60 L82 92 C82 99 66 99 66 92 L66 60 L62 60 Z"/></g></svg>
+    <button type="button" class="enjoy-back" id="enjoy-back">Back</button>
+  </div>
+</div>
+<div class="enjoy" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+  <div class="enjoy-card">
+    <h2 class="enjoy-name welcome-title" id="welcome-title">What's For Dinner?</h2>
+    <svg class="enjoy-deco" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor"><rect x="6" y="2" width="9" height="40" rx="4.5"/><rect x="19" y="2" width="9" height="40" rx="4.5"/><rect x="32" y="2" width="9" height="40" rx="4.5"/><path d="M6 34 H41 V44 C41 52 35 57 29 58 L29 92 C29 99 18 99 18 92 L18 58 C12 57 6 52 6 44 Z"/><path d="M62 2 C86 6 94 34 90 60 L82 60 L82 92 C82 99 66 99 66 92 L66 60 L62 60 Z"/></g></svg>
+    <button type="button" class="enjoy-again" id="welcome-go">Continue</button>
+  </div>
+</div>
+<div class="enjoy" id="nope" role="dialog" aria-modal="true" aria-labelledby="nope-title" hidden>
+  <div class="enjoy-card">
+    <h2 class="enjoy-name" id="nope-title">Not Feeling It?</h2>
+    <svg class="enjoy-deco" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor"><rect x="6" y="2" width="9" height="40" rx="4.5"/><rect x="19" y="2" width="9" height="40" rx="4.5"/><rect x="32" y="2" width="9" height="40" rx="4.5"/><path d="M6 34 H41 V44 C41 52 35 57 29 58 L29 92 C29 99 18 99 18 92 L18 58 C12 57 6 52 6 44 Z"/><path d="M62 2 C86 6 94 34 90 60 L82 60 L82 92 C82 99 66 99 66 92 L66 60 L62 60 Z"/></g></svg>
+    <button type="button" class="enjoy-again" id="nope-again">Spin Again</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const MODES = {
+    out: {
+      reels: [{ key: "place", label: "Where" }, { key: "cuisine", label: "Cuisine" }, { key: "name", label: "Restaurant" }],
+      marquee: "Tonight we're going out",
+      go: "We're going!",
+      list: "restaurant"
+    },
+    in: {
+      reels: [{ key: "effort", label: "Effort" }, { key: "cuisine", label: "Cuisine" }, { key: "name", label: "Dinner" }],
+      marquee: "Tonight we're staying in",
+      go: "We're making it!",
+      list: "home meal"
+    }
+  };
+  const FALLBACK = { place: "Anywhere", cuisine: "Anything", effort: "Medium", name: "?" };
+  const OLD_EFFORT = { "Quick fix": "Low", "Weeknight": "Medium", "Weekend project": "High" };
+  const EXTRA_PLACES = ["To Go"];
+  const RECENT_DAYS = 4;
+  const MAX_PICKS = 40;
+
+  // Sample data for the browser-only preview mode (used only when the shared list can't load).
+  const SAMPLE = [
+    { name: "Example: Corner Taqueria", mode: "out", cuisine: "Mexican", place: "Downtown", notes: "Al pastor tacos", example: true },
+    { name: "Example: Golden Noodle House", mode: "out", cuisine: "Chinese", place: "Eastside", notes: "", example: true },
+    { name: "Example: Little Napoli", mode: "out", cuisine: "Italian", place: "Old Town", notes: "Get a booth", example: true },
+    { name: "Sheet-pan chicken fajitas", mode: "in", cuisine: "Mexican", effort: "Medium", notes: "" },
+    { name: "Breakfast for dinner", mode: "in", cuisine: "American", effort: "Low", notes: "Pancakes and eggs" },
+    { name: "Homemade lasagna", mode: "in", cuisine: "Italian", effort: "High", notes: "" }
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const state = {
+    mode: "out",
+    listTab: "out",
+    items: [],
+    picks: [],
+    locks: [false, false],
+    shown: [null, null, null],
+    vetoed: new Set(),
+    spinning: false,
+    editingId: null,
+    formCuisines: [],
+    formPlaces: [],
+    readOnly: false
+  };
+  let store = null;
+  let lastSaveError = "";
+  const formEl = document.getElementById("form");
+
+  // ---------- helpers ----------
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const k of kids) if (k != null) n.append(k);
+    return n;
+  };
+  const clean = (s, max) => String(s ?? "").trim().slice(0, max);
+  const val = (item, key) => {
+    const v = clean(item[key], 80) || FALLBACK[key];
+    return key === "effort" && OLD_EFFORT[v] ? OLD_EFFORT[v] : v;
+  };
+  const cuisinesOf = (item) => {
+    const list = String(item.cuisine ?? "").split(",").map((c) => clean(c, 40)).filter(Boolean);
+    const seen = new Set(); const out = [];
+    for (const c of list) { const k = c.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(c); } }
+    return out;
+  };
+  const listOf = (item, key) => {
+    const list = String(item[key] ?? "").split(",").map((c) => clean(c, 40)).filter(Boolean);
+    const seen = new Set(); const out = [];
+    for (const c of list) { const k = c.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(c); } }
+    return out;
+  };
+  const placesOf = (item) => listOf(item, "place");
+  const vals = (item, key) => {
+    if (key !== "cuisine" && key !== "place") return [val(item, key)];
+    const list = listOf(item, key);
+    return list.length ? list : [FALLBACK[key]];
+  };
+  const matches = (item, key, v) => vals(item, key).includes(v);
+  const tagChips = (m) => m.mode === "out"
+    ? vals(m, "place").map((p) => el("span", { class: "chip out", text: p }))
+    : [el("span", { class: "chip in", text: val(m, "effort") })];
+  const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const lockIcon = (locked) => {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = locked
+      ? '<rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2.5"/>'
+      : '<rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 11V7a4 4 0 0 1 7.5-2" fill="none" stroke="currentColor" stroke-width="2.5"/>';
+    return svg;
+  };
+  const daysAgo = (ts) => (Date.now() - ts) / 86400000;
+  const fmtDay = (ts) => {
+    const d = daysAgo(ts);
+    if (d < 1 && new Date(ts).getDate() === new Date().getDate()) return "today";
+    if (d < 2) return "yesterday";
+    if (d < 7) return new Date(ts).toLocaleDateString(undefined, { weekday: "long" });
+    return new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  };
+  const setStatus = (msg) => { const s = $("status"); s.textContent = msg || ""; s.hidden = !msg; };
+
+  // ---------- stores ----------
+  function localStore() {
+    const KEY = "dinnerSlots.v1";
+    let data = null;
+    try { data = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { data = null; }
+    if (!data) data = { meals: SAMPLE.map((m, i) => ({ id: "s" + i, createdAt: Date.now() + i, ...m })), picks: [] };
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
+    const emit = () => { state.items = data.meals.slice(); state.picks = data.picks.slice().sort((a, b) => b.at - a.at); renderAll(); };
+    return {
+      start() { emit(); },
+      async addMeal(m) { data.meals.push({ id: "l" + Date.now().toString(36), ...m }); save(); emit(); },
+      async updateMeal(id, m) { data.meals = data.meals.map((x) => (x.id === id ? { ...x, ...m } : x)); save(); emit(); },
+      async removeMeal(id) { data.meals = data.meals.filter((x) => x.id !== id); save(); emit(); },
+      async addPick(p) { data.picks.unshift({ id: "p" + Date.now().toString(36), ...p }); data.picks = data.picks.slice(0, MAX_PICKS); save(); emit(); },
+      async removePick(id) { data.picks = data.picks.filter((x) => x.id !== id); save(); emit(); }
+    };
+  }
+
+  function remoteStore(fb, db) {
+    const meals = fb.collection(db, "meals");
+    const picks = fb.collection(db, "picks");
+    let loaded = false;
+    const timer = setTimeout(() => { if (!loaded) setStatus("The shared list is taking a while to load. It will appear here once it connects."); }, 10000);
+    const guard = async (fn) => {
+      let timer;
+      try {
+        await Promise.race([fn(), new Promise((_, reject) => { timer = setTimeout(() => reject({ code: "timeout" }), 12000); })]);
+        clearTimeout(timer);
+        lastSaveError = "";
+        return true;
+      } catch (e) {
+        clearTimeout(timer);
+        const code = e && e.code;
+        if (code === "permission-denied") {
+          lastSaveError = "The shared list didn't accept that change. Check the Firestore rules in Firebase.";
+        } else if (code === "resource-exhausted") {
+          lastSaveError = "The free daily limit was reached. Try again tomorrow.";
+        } else if (code === "timeout") {
+          lastSaveError = "Saving is taking too long. The page may have lost its connection. Reload the page, then try again.";
+        } else {
+          lastSaveError = "That didn't save" + (code ? " (" + code + ")" : "") + ". Reload the page, then try again.";
+        }
+        setStatus(lastSaveError);
+        return false;
+      }
+    };
+    const onErr = () => { clearTimeout(timer); setStatus("The shared list stopped updating. Reload the page to reconnect."); };
+    return {
+      start() {
+        fb.onSnapshot(meals, (snap) => {
+          state.items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          if (!snap.metadata.fromCache) { loaded = true; clearTimeout(timer); setStatus(""); }
+          renderAll();
+        }, onErr);
+        fb.onSnapshot(fb.query(picks, fb.orderBy("at", "desc"), fb.limit(60)), (snap) => {
+          state.picks = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderRecent(); renderList();
+        }, onErr);
+      },
+      addMeal: (m) => guard(() => fb.addDoc(meals, m)),
+      updateMeal: (id, m) => guard(() => fb.updateDoc(fb.doc(db, "meals", id), m)),
+      removeMeal: (id) => guard(() => fb.deleteDoc(fb.doc(db, "meals", id))),
+      async addPick(p) {
+        await guard(() => fb.addDoc(picks, p));
+        const extra = state.picks.slice(MAX_PICKS);
+        for (const old of extra) await guard(() => fb.deleteDoc(fb.doc(db, "picks", old.id)));
+      },
+      removePick: (id) => guard(() => fb.deleteDoc(fb.doc(db, "picks", id)))
+    };
+  }
+
+  // ---------- reels ----------
+  function buildReels() {
+    const host = $("reels");
+    host.replaceChildren();
+    MODES[state.mode].reels.forEach((r, i) => {
+      const strip = el("div", { class: "strip", id: "strip-" + i });
+      const lock = i < 2
+        ? el("button", { type: "button", class: "lock", id: "lock-" + i, "aria-pressed": String(state.locks[i]), onclick: () => toggleLock(i) })
+        : el("div", { class: "lock-spacer" });
+      host.append(el("div", { class: "reel" + (i === 2 ? " final" : "") },
+        el("div", i < 2
+          ? { class: "reel-label choosable-label", id: "reel-label-" + i, text: r.label, title: "Choose " + r.label.toLowerCase(), onclick: () => openPicker(i) }
+          : { class: "reel-label", id: "reel-label-" + i, text: r.label },
+          i < 2 ? el("button", { type: "button", class: "mini-lock", id: "mlock-" + i, "aria-label": "Lock " + r.label.toLowerCase(), onclick: (e) => { e.stopPropagation(); closePicker(); toggleLock(i); } }) : null),
+        el("div", i < 2
+          ? { class: "window choosable", role: "button", tabindex: "0", "aria-haspopup": "true", id: "window-" + i, onclick: () => openPicker(i), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPicker(i); } } }
+          : { class: "window", role: "img", "aria-labelledby": "reel-label-" + i, id: "window-" + i }, el("div", { class: "payline" }), strip),
+        lock));
+      setStatic(i, state.shown[i]);
+      if (i < 2) paintLock(i);
+    });
+  }
+  function paintLock(i) {
+    const mb = $("mlock-" + i);
+    if (mb) {
+      mb.replaceChildren(lockIcon(state.locks[i]));
+      mb.classList.toggle("on", !!state.locks[i]);
+      mb.setAttribute("aria-pressed", String(state.locks[i]));
+      mb.title = state.locks[i] ? "Unlock" : "Lock";
+      mb.disabled = false;
+    }
+    const b = $("lock-" + i); if (!b) return;
+    b.replaceChildren(lockIcon(state.locks[i]), document.createTextNode(state.locks[i] ? "Locked" : "Lock"));
+    b.setAttribute("aria-pressed", String(state.locks[i]));
+    b.disabled = false;
+    b.title = state.shown[i] == null ? "Choose a value to lock in before spinning" : "";
+  }
+  function toggleLock(i) {
+    if (state.spinning) return;
+    if (state.shown[i] == null) { openPicker(i); return; }
+    state.locks[i] = !state.locks[i];
+    paintLock(i);
+  }
+  function closePicker() {
+    const open = document.querySelector(".picker");
+    if (open) open.remove();
+  }
+  function pickerOptions(i) {
+    const reels = MODES[state.mode].reels;
+    const other = 1 - i;
+    let pool = modeItems();
+    if (state.locks[other] && state.shown[other] != null) pool = pool.filter((m) => matches(m, reels[other].key, state.shown[other]));
+    if (reels[i].key === "effort") {
+      const order = ["Low", "Medium", "High"];
+      const have = new Set(pool.map((m) => val(m, "effort")));
+      return [...order.filter((o) => have.has(o)), ...[...have].filter((v) => !order.includes(v)).sort()];
+    }
+    const opts = new Set(pool.flatMap((m) => vals(m, reels[i].key)));
+    if (reels[i].key === "place" && !(state.locks[other] && state.shown[other] != null)) EXTRA_PLACES.forEach((p) => opts.add(p));
+    return [...opts].sort((a, b) => a.localeCompare(b));
+  }
+  function openPicker(i) {
+    if (state.spinning) return;
+    const already = document.querySelector(".picker");
+    closePicker();
+    if (already && already.dataset.reel === String(i)) return;
+    const label = MODES[state.mode].reels[i].label.toLowerCase();
+    const options = pickerOptions(i);
+    const choose = (v) => {
+      closePicker();
+      state.shown[i] = v;
+      state.locks[i] = v != null;
+      setStatic(i, v);
+      paintLock(i);
+      clearPick();
+      if ($("show-matches").checked) showMatches(); else $("result").hidden = true;
+      $("window-" + i).focus();
+    };
+    const menu = el("div", { class: "picker", role: "menu", "data-reel": String(i), "aria-label": "Choose " + label },
+      el("p", { text: options.length ? "Choose " + label : "Nothing to choose yet" }),
+      ...options.map((v) => el("button", { type: "button", role: "menuitem", text: v, "aria-current": String(state.locks[i] && state.shown[i] === v), onclick: () => choose(v) })),
+      state.shown[i] != null ? el("button", { type: "button", role: "menuitem", class: "clear", text: "Clear (let it spin)", onclick: () => choose(null) }) : null);
+    $("window-" + i).parentElement.append(menu);
+    const first = menu.querySelector("button");
+    if (first) first.focus();
+  }
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".picker, .window.choosable, .lock, .choosable-label")) closePicker();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && document.querySelector(".picker")) {
+      const r = document.querySelector(".picker").dataset.reel;
+      closePicker();
+      const w = $("window-" + r); if (w) w.focus();
+    }
+  });
+  function cell(text) {
+    return el("div", { class: "cell" + (text == null ? " blank" : ""), text: text == null ? "?" : text });
+  }
+  function setStatic(i, text) {
+    const strip = $("strip-" + i);
+    strip.style.transition = "none";
+    strip.style.transform = "translateY(0)";
+    const options = reelValues(i).filter((v) => v !== text);
+    strip.replaceChildren(cell(options.length ? rand(options) : null), cell(text), cell(options.length ? rand(options) : null));
+    if (text == null) strip.replaceChildren(cell(null), cell(null), cell(null));
+    $("window-" + i).setAttribute("aria-label", (text == null ? "not spun yet" : text));
+  }
+  function reelValues(i) {
+    const key = MODES[state.mode].reels[i].key;
+    const all = [...new Set(modeItems().flatMap((m) => vals(m, key)))];
+    return all.length ? all : [FALLBACK[key]];
+  }
+  function animateReel(i, target, extra) {
+    return new Promise((resolve) => {
+      const strip = $("strip-" + i);
+      const h = strip.firstElementChild ? strip.firstElementChild.getBoundingClientRect().height : 64;
+      const values = reelValues(i);
+      const filler = values.length > 1 ? values : [...values, "…"];
+      const seq = [rand(filler), state.shown[i] ?? "?"];
+      for (let k = 0; k < extra; k++) seq.push(rand(filler));
+      seq.push(target, rand(filler));
+      strip.replaceChildren(...seq.map((t) => cell(t)));
+      strip.style.transition = "none";
+      strip.style.transform = "translateY(0)";
+      void strip.offsetHeight;
+      const dur = 900 + i * 450;
+      strip.style.transition = `transform ${dur}ms cubic-bezier(.15,.7,.25,1.04)`;
+      strip.style.transform = `translateY(${-(seq.length - 3) * h}px)`;
+      setTimeout(() => { setStatic(i, target); resolve(); }, dur + 40);
+    });
+  }
+
+  // ---------- spinning ----------
+  function modeItems() { return state.items.filter((m) => m.mode === state.mode); }
+  function recentIds() {
+    return new Set(state.picks.filter((p) => daysAgo(p.at) < RECENT_DAYS).map((p) => p.mealId));
+  }
+  function candidates() {
+    const reels = MODES[state.mode].reels;
+    let pool = modeItems().filter((m) => !state.vetoed.has(m.id));
+    for (let i = 0; i < 2; i++) {
+      if (state.locks[i] && state.shown[i] != null) pool = pool.filter((m) => matches(m, reels[i].key, state.shown[i]));
+    }
+    if (state.includeRecent) return pool;
+    const recent = recentIds();
+    const fresh = pool.filter((m) => !recent.has(m.id));
+    return fresh.length ? fresh : pool;
+  }
+
+  function clearPick() {
+    $("machine").classList.remove("picked");
+    $("marquee-text").textContent = MODES[state.mode].marquee;
+  }
+  async function spin() {
+    if (state.spinning || !$("welcome").hidden) return;
+    closePicker();
+    clearPick();
+    const all = modeItems();
+    if (!all.length) { showEmptyResult(`Add a ${MODES[state.mode].list} to the list below, then spin.`); return; }
+    const aji = state.secret && state.mode === "out" ? all.find((m) => clean(m.name, 80).toLowerCase() === "aji") : null;
+    if (aji) state.locks = [false, false];
+    const pool = aji ? [aji] : candidates();
+    if (!pool.length) {
+      const anyLeft = all.some((m) => !state.vetoed.has(m.id));
+      if (anyLeft && state.mode === "out" && state.locks[0] && state.shown[0] != null && !all.some((m) => matches(m, "place", state.shown[0]))) {
+        showEmptyResult(`Nothing is marked ${state.shown[0]} yet. Edit a restaurant and set its Where to ${state.shown[0]}.`);
+        return;
+      }
+      showEmptyResult(anyLeft ? "Nothing on the list matches the locked reels. Unlock one and spin again." : "You've said no to everything tonight. Bring them all back?", !anyLeft);
+      return;
+    }
+    const pick = rand(pool);
+    const reels = MODES[state.mode].reels;
+    const targets = reels.map((r, i) => (i < 2 && state.locks[i] && state.shown[i] != null) ? state.shown[i] : rand(vals(pick, r.key)));
+    state.spinning = true;
+    $("spin").disabled = true;
+    $("show-matches").disabled = true;
+    $("show-matches").checked = false;
+    $("machine").classList.add("spinning");
+    $("result").hidden = true;
+    [0, 1].forEach((i) => { const b = $("lock-" + i); if (b) b.disabled = true; const mb = $("mlock-" + i); if (mb) mb.disabled = true; });
+
+    if (reduceMotion()) {
+      targets.forEach((t, i) => setStatic(i, t));
+    } else {
+      await Promise.all(targets.map((t, i) =>
+        (i < 2 && state.locks[i]) ? Promise.resolve(setStatic(i, t)) : animateReel(i, t, 12 + i * 6)));
+    }
+    state.shown = targets;
+    state.spinning = false;
+    state.current = pick;
+    $("spin").disabled = false;
+    $("show-matches").disabled = false;
+    $("machine").classList.remove("spinning");
+    [0, 1].forEach(paintLock);
+    if (aji) {
+      state.spinning = true; $("spin").disabled = true;
+      await new Promise((r) => setTimeout(r, 700));
+      state.spinning = false; $("spin").disabled = false;
+      state.current = pick;
+      choose(pick);
+      return;
+    }
+    showResult(pick);
+  }
+
+  function thumbBtn(kind, label, onclick) {
+    const b = el("button", { type: "button", class: "thumb " + kind, "aria-label": label, title: label, onclick });
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>';
+    return b;
+  }
+  function showResult(m) {
+    const r = $("result");
+    r.classList.remove("empty", "decided");
+    r.classList.add("pick");
+    state.current = m;
+    $("t-up").setAttribute("aria-label", MODES[m.mode].go); $("t-up").title = MODES[m.mode].go;
+    ["t-up", "t-down"].forEach((id) => ($(id).disabled = false));
+    $("machine").classList.add("picked");
+    r.replaceChildren(...[
+      el("h2", { text: clean(m.name, 80) }),
+      el("div", { class: "actions" },
+        el("button", { type: "button", class: "btn primary", text: MODES[m.mode].go, onclick: () => choose(m) }),
+        el("button", { type: "button", class: "btn", text: "Not tonight", onclick: () => { state.vetoed.add(m.id); spin(); } }))].filter(Boolean));
+    r.hidden = false;
+  }
+  function showMatches() {
+    if (state.spinning) return;
+    closePicker();
+    const reels = MODES[state.mode].reels;
+    let pool = modeItems();
+    const filters = [];
+    for (let i = 0; i < 2; i++) {
+      if (state.locks[i] && state.shown[i] != null) {
+        pool = pool.filter((m) => matches(m, reels[i].key, state.shown[i]));
+        filters.push(state.shown[i]);
+      }
+    }
+    pool.sort((a, b) => clean(a.name, 80).localeCompare(clean(b.name, 80)));
+    const lastPick = new Map();
+    for (const p of state.picks) if (!lastPick.has(p.mealId)) lastPick.set(p.mealId, p.at);
+    clearPick();
+    const r = $("result");
+    r.classList.remove("empty", "pick", "decided");
+    const noun = state.mode === "out" ? "restaurant" : "home meal";
+    const title = pool.length + " " + noun + (pool.length === 1 ? "" : "s") + (filters.length ? ": " + filters.join(" + ") : "");
+    const hint = !pool.length
+      ? "Nothing on the list matches the locked reels. Unlock one to see more."
+      : filters.length
+        ? "Pick one yourself, or press Spin to let the machine choose."
+        : "Nothing is locked, so this is everything. Tap a reel above to narrow it down.";
+    const rows = pool.map((m) => {
+      const when = lastPick.get(m.id);
+      return el("li", {},
+        el("div", { class: "m-body" },
+          el("span", { class: "m-name", text: clean(m.name, 80) }),
+          el("div", { class: "meta" },
+            ...tagChips(m),
+            ...vals(m, "cuisine").map((c) => el("span", { class: "chip", text: c }))),
+          clean(m.notes, 160) ? el("span", { class: "m-note", text: clean(m.notes, 160) }) : null,
+          when ? el("span", { class: "m-note", text: "Last picked " + fmtDay(when) }) : null),
+        el("button", { type: "button", class: "btn primary small", text: "Pick", "aria-label": "Pick " + clean(m.name, 80), onclick: () => choose(m) }));
+    });
+    r.replaceChildren(...[
+      el("div", { class: "matches-head" },
+        el("h2", { text: title }),
+        el("button", { type: "button", class: "btn small", text: "Close", onclick: () => { r.hidden = true; $("show-matches").checked = false; } })),
+      el("p", { text: hint }),
+      rows.length ? el("ul", { class: "matches" }, ...rows) : null].filter(Boolean));
+    r.hidden = false;
+    r.scrollIntoView({ block: "nearest", behavior: reduceMotion() ? "auto" : "smooth" });
+  }
+  function showEmptyResult(msg, offerReset) {
+    clearPick();
+    const r = $("result");
+    r.classList.remove("pick", "decided");
+    r.classList.add("empty");
+    r.replaceChildren(...[el("h2", { text: msg }),
+      offerReset ? el("div", { class: "actions" }, el("button", { type: "button", class: "btn primary", text: "Bring them back", onclick: () => { state.vetoed.clear(); r.hidden = true; } })) : null].filter(Boolean));
+    r.hidden = false;
+  }
+  async function choose(m) {
+    const r = $("result");
+    r.querySelectorAll("button").forEach((b) => (b.disabled = true));
+    ["t-up", "t-down"].forEach((id) => ($(id).disabled = true));
+    if (!state.readOnly) await store.addPick({ mealId: m.id, name: clean(m.name, 80), mode: m.mode, at: Date.now() });
+    r.classList.remove("pick");
+    r.classList.add("empty", "decided");
+    r.replaceChildren(el("h2", { text: `Decided: ${clean(m.name, 80)}. Enjoy!` }));
+    clearPick();
+    if (window.matchMedia("(max-width: 520px)").matches) {
+      $("enjoy-name").textContent = clean(m.name, 80);
+      $("enjoy").hidden = false;
+      $("enjoy-back").focus();
+    }
+    $("show-matches").checked = false;
+    state.vetoed.clear();
+  }
+
+  // ---------- mode ----------
+  function setMode(mode) {
+    if (state.spinning || mode === state.mode) return;
+    state.mode = mode;
+    state.locks = [false, false];
+    state.shown = [null, null, null];
+    state.vetoed.clear();
+    $("machine").classList.remove("picked");
+    $("mode-out").setAttribute("aria-pressed", String(mode === "out"));
+    $("mode-in").setAttribute("aria-pressed", String(mode === "in"));
+    $("marquee-text").textContent = MODES[mode].marquee;
+    buildReels();
+    if ($("show-matches").checked) showMatches(); else $("result").hidden = true;
+    setTab(mode);
+  }
+
+  // ---------- list ----------
+  function setTab(tab) {
+    state.listTab = tab;
+    $("tab-out").setAttribute("aria-pressed", String(tab === "out"));
+    $("tab-in").setAttribute("aria-pressed", String(tab === "in"));
+    resetForm();
+    renderList();
+  }
+  function resetForm() {
+    state.editingId = null;
+    $("form").reset();
+    const out = state.listTab === "out";
+    $("form-title").textContent = out ? "Add a restaurant" : "Add a home meal";
+    $("f-name").placeholder = out ? "e.g. Pho Saigon" : "e.g. Chicken tikka masala";
+    $("f-notes").placeholder = out ? "Order the garlic noodles" : "Recipe is in the blue binder";
+    $("place-label").hidden = !out;
+    $("effort-label").hidden = out;
+    $("f-effort").value = "Medium";
+    state.formCuisines = [];
+    renderCuisineTags();
+    state.formPlaces = [];
+    renderPlaceTags();
+    $("f-submit").textContent = "Add to list";
+    $("f-cancel").hidden = true;
+    $("f-next").hidden = true;
+    const home = $("form-home");
+    if ($("form").parentElement !== home) home.append($("form"));
+  }
+  function tabList() {
+    return state.items.filter((m) => m.mode === state.listTab).sort((a, b) => clean(a.name, 80).localeCompare(clean(b.name, 80)));
+  }
+  function rowEl(id) {
+    return id ? document.querySelector('#items li[data-id="' + CSS.escape(id) + '"]') : null;
+  }
+  function placeForm() {
+    if (!state.editingId) return;
+    const li = rowEl(state.editingId);
+    if (li) { if ($("form").parentElement !== li) li.append($("form")); }
+    else if (!state.items.some((x) => x.id === state.editingId)) resetForm();
+  }
+  function keepRowInPlace(id, fn) {
+    const top = () => { const li = rowEl(id); return li ? li.getBoundingClientRect().top : null; };
+    const before = top();
+    fn();
+    const after = top();
+    if (before != null && after != null) window.scrollBy(0, after - before);
+  }
+  function flashRow(id) {
+    state.flashId = id;
+    state.flashUntil = Date.now() + 1500;
+    const li = rowEl(id);
+    if (li) li.classList.add("just-saved");
+    setTimeout(() => { const r = rowEl(id); if (r) r.classList.remove("just-saved"); }, 1500);
+  }
+  function startEdit(m) {
+    state.editingId = m.id;
+    $("form-title").textContent = "Edit " + clean(m.name, 80);
+    $("f-name").value = clean(m.name, 80);
+    state.formCuisines = cuisinesOf(m);
+    renderCuisineTags();
+    state.formPlaces = placesOf(m);
+    renderPlaceTags();
+    $("f-effort").value = val(m, "effort");
+    $("f-notes").value = clean(m.notes, 160);
+    $("f-submit").textContent = "Save changes";
+    $("f-cancel").hidden = false;
+    const order = tabList().map((x) => x.id);
+    const at = order.indexOf(m.id);
+    $("f-next").hidden = at < 0 || at >= order.length - 1;
+    $("f-msg").textContent = "";
+    placeForm();
+    const li = rowEl(m.id);
+    if (li) li.scrollIntoView({ block: "nearest", behavior: reduceMotion() ? "auto" : "smooth" });
+    $("f-name").focus({ preventScroll: true });
+  }
+  async function submitForm(e, goNextArg) {
+    if (e && e.preventDefault) e.preventDefault();
+    const goNext = goNextArg === true;
+    if (state.readOnly) return;
+    const name = clean($("f-name").value, 80);
+    if (!name) return;
+    const editingAtStart = state.editingId;
+    const order = tabList().map((x) => x.id);
+    const nextId = editingAtStart ? order[order.indexOf(editingAtStart) + 1] : null;
+    const out = state.listTab === "out";
+    const data = {
+      name,
+      mode: state.listTab,
+      cuisine: (addTypedCuisines(), state.formCuisines.join(", ")),
+      notes: clean($("f-notes").value, 160)
+    };
+    if (out) data.place = (addTypedPlaces(), state.formPlaces.join(", ")); else data.effort = clean($("f-effort").value, 40);
+    const btn = $("f-submit"), msg = $("f-msg");
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = "Saving…";
+    msg.className = "f-msg"; msg.textContent = "";
+    let ok;
+    if (editingAtStart) {
+      const was = state.items.find((x) => x.id === editingAtStart);
+      if (was && was.example && name !== was.name) data.example = false;
+      ok = await store.updateMeal(editingAtStart, data);
+    } else {
+      data.createdAt = Date.now();
+      ok = await store.addMeal(data);
+    }
+    btn.disabled = false; btn.textContent = label;
+    if (ok === false) {
+      msg.className = "f-msg error";
+      msg.textContent = lastSaveError || "That didn't save. Reload the page and try again.";
+      return;
+    }
+    const editedId = editingAtStart;
+    if (editedId) {
+      keepRowInPlace(editedId, resetForm);
+      flashRow(editedId);
+      const nextItem = goNext && nextId ? state.items.find((x) => x.id === nextId) : null;
+      if (nextItem) startEdit(nextItem);
+      return;
+    }
+    resetForm();
+    msg.className = "f-msg"; msg.textContent = "Saved ✓";
+    setTimeout(() => { if (msg.textContent === "Saved ✓") msg.textContent = ""; }, 2500);
+    $("f-name").focus({ preventScroll: true });
+  }
+
+  function allCuisines() {
+    const map = new Map();
+    for (const m of state.items) for (const c of cuisinesOf(m)) if (!map.has(c.toLowerCase())) map.set(c.toLowerCase(), c);
+    for (const c of state.formCuisines || []) if (!map.has(c.toLowerCase())) map.set(c.toLowerCase(), c);
+    return [...map.values()].sort((a, b) => a.localeCompare(b));
+  }
+  function renderCuisineTags() {
+    const chosen = new Set((state.formCuisines || []).map((c) => c.toLowerCase()));
+    $("cuisine-tags").replaceChildren(...allCuisines().map((c) => el("button", {
+      type: "button", "aria-pressed": String(chosen.has(c.toLowerCase())), disabled: state.readOnly, text: c,
+      onclick: () => {
+        const k = c.toLowerCase();
+        state.formCuisines = chosen.has(k) ? state.formCuisines.filter((x) => x.toLowerCase() !== k) : [...state.formCuisines, c];
+        renderCuisineTags();
+      }
+    })));
+  }
+  function addTypedCuisines() {
+    const input = $("f-cuisine-new");
+    const typed = input.value.split(",").map((c) => clean(c, 40)).filter(Boolean);
+    input.value = "";
+    if (!typed.length) return;
+    const known = new Map(allCuisines().map((c) => [c.toLowerCase(), c]));
+    for (const t of typed) {
+      const c = known.get(t.toLowerCase()) || t;
+      if (!state.formCuisines.some((x) => x.toLowerCase() === c.toLowerCase())) state.formCuisines.push(c);
+    }
+    renderCuisineTags();
+  }
+
+  function allPlaces() {
+    const map = new Map();
+    for (const p of EXTRA_PLACES) map.set(p.toLowerCase(), p);
+    for (const m of state.items) if (m.mode === "out") for (const p of placesOf(m)) if (!map.has(p.toLowerCase())) map.set(p.toLowerCase(), p);
+    for (const p of state.formPlaces || []) if (!map.has(p.toLowerCase())) map.set(p.toLowerCase(), p);
+    return [...map.values()].sort((a, b) => a.localeCompare(b));
+  }
+  function renderPlaceTags() {
+    const chosen = new Set((state.formPlaces || []).map((p) => p.toLowerCase()));
+    $("place-tags").replaceChildren(...allPlaces().map((p) => el("button", {
+      type: "button", "aria-pressed": String(chosen.has(p.toLowerCase())), disabled: state.readOnly, text: p,
+      onclick: () => {
+        const k = p.toLowerCase();
+        state.formPlaces = chosen.has(k) ? state.formPlaces.filter((x) => x.toLowerCase() !== k) : [...state.formPlaces, p];
+        renderPlaceTags();
+      }
+    })));
+  }
+  function addTypedPlaces() {
+    const input = $("f-place");
+    const typed = input.value.split(",").map((p) => clean(p, 40)).filter(Boolean);
+    input.value = "";
+    if (!typed.length) return;
+    const known = new Map(allPlaces().map((p) => [p.toLowerCase(), p]));
+    for (const t of typed) {
+      const p = known.get(t.toLowerCase()) || t;
+      if (!state.formPlaces.some((x) => x.toLowerCase() === p.toLowerCase())) state.formPlaces.push(p);
+    }
+    renderPlaceTags();
+  }
+
+  function renderList() {
+    const tab = state.listTab;
+    const list = state.items.filter((m) => m.mode === tab).sort((a, b) => clean(a.name, 80).localeCompare(clean(b.name, 80)));
+    const ul = $("items");
+    const active = document.activeElement;
+    const formHome = $("form-home");
+    if (formEl.parentElement !== formHome) formHome.append(formEl);
+    ul.replaceChildren();
+    const lastPick = new Map();
+    for (const p of state.picks) if (!lastPick.has(p.mealId)) lastPick.set(p.mealId, p.at);
+    if (!list.length) {
+      ul.append(el("li", { class: "empty-state", style: "display:grid" },
+        el("span", { text: tab === "out" ? "No restaurants yet. Add your favorite spots above." : "No home meals yet. Add the dinners you like to make." })));
+    }
+    for (const m of list) {
+      const when = lastPick.get(m.id);
+      ul.append(el("li", { "data-id": m.id, class: state.flashId === m.id && Date.now() < (state.flashUntil || 0) ? "just-saved" : "" },
+        el("span", { class: "name", text: clean(m.name, 80) }),
+        el("div", { class: "row-actions" },
+          el("button", { type: "button", class: "btn small", text: "Edit", disabled: state.readOnly, "aria-label": "Edit " + clean(m.name, 80), onclick: () => startEdit(m) }),
+          el("button", { type: "button", class: "btn small", text: "Remove", disabled: state.readOnly, "aria-label": "Remove " + clean(m.name, 80), onclick: () => store.removeMeal(m.id) })),
+        el("div", { class: "sub" },
+          ...tagChips(m),
+          ...vals(m, "cuisine").map((c) => el("span", { class: "chip", text: c })),
+          m.example ? el("span", { class: "chip example", text: "Example" }) : null,
+          when ? el("span", { text: "Last picked " + fmtDay(when) }) : null)));
+    }
+    const nOut = state.items.filter((m) => m.mode === "out").length;
+    const nIn = state.items.filter((m) => m.mode === "in").length;
+    $("count").textContent = `${nOut} restaurant${nOut === 1 ? "" : "s"} · ${nIn} home meal${nIn === 1 ? "" : "s"}`;
+    const examples = state.items.filter((m) => m.example);
+    $("clear-examples").hidden = !examples.length || state.readOnly;
+    // datalists
+    const fill = (id, key) => {
+      const set = [...new Set(state.items.map((m) => clean(m[key], 40)).filter(Boolean))].sort();
+      $(id).replaceChildren(...set.map((v) => el("option", { value: v })));
+    };
+    $("cuisine-list").replaceChildren(...allCuisines().map((v) => el("option", { value: v })));
+    renderCuisineTags();
+    $("place-list").replaceChildren(...allPlaces().map((v) => el("option", { value: v })));
+    renderPlaceTags();
+    ["f-name", "f-cuisine-new", "cuisine-add", "f-place", "place-add", "f-effort", "f-notes", "f-submit", "f-next"].forEach((id) => ($(id).disabled = state.readOnly));
+    placeForm();
+    if (active && active !== document.activeElement && formEl.contains(active)) active.focus({ preventScroll: true });
+  }
+
+  function renderRecent() {
+    const host = $("recent");
+    const recent = state.picks.slice(0, 5);
+    if (!recent.length) { host.replaceChildren(); return; }
+    host.replaceChildren(el("b", { text: "Recently:" }),
+      ...recent.map((p) => el("span", { class: "pill", text: `${clean(p.name, 80)} (${fmtDay(p.at)})` })));
+  }
+
+  function renderAll() {
+    // keep reels consistent if the shown values no longer exist
+    if (!state.spinning) buildReels();
+    renderList();
+    renderRecent();
+  }
+
+  // ---------- wiring ----------
+  $("mode-out").addEventListener("click", () => setMode("out"));
+  $("mode-in").addEventListener("click", () => setMode("in"));
+  $("tab-out").addEventListener("click", () => setTab("out"));
+  $("tab-in").addEventListener("click", () => setTab("in"));
+  $("spin").addEventListener("click", spin);
+  const closeEnjoy = () => { $("enjoy").hidden = true; $("spin").focus(); };
+  $("enjoy-back").addEventListener("click", closeEnjoy);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("enjoy").hidden) closeEnjoy(); });
+  $("t-up").addEventListener("click", () => { if (state.current && !state.spinning) choose(state.current); });
+  $("t-down").addEventListener("click", () => { if (state.current && !state.spinning) { state.vetoed.add(state.current.id); $("result").hidden = true; clearPick(); $("nope").hidden = false; $("nope-again").focus(); } });
+  $("welcome-go").addEventListener("click", () => { $("welcome").hidden = true; $("spin").focus({ preventScroll: true }); });
+  document.addEventListener("keydown", (e) => { if (!$("welcome").hidden && (e.key === "Enter" || e.key === " ") && e.target === document.body) { e.preventDefault(); e.stopImmediatePropagation(); $("welcome-go").click(); } });
+  $("nope-again").addEventListener("click", () => { $("nope").hidden = true; spin(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("nope").hidden) { $("nope").hidden = true; $("spin").focus(); } });
+  $("show-matches").addEventListener("change", (e) => {
+    if (e.target.checked) { setSettings(false); showMatches(); } else { $("result").hidden = true; }
+  });
+  function applyIncludeRecent(on) {
+    state.includeRecent = !!on;
+    $("include-recent").checked = !!on;
+    $("settings-btn").classList.toggle("on", !!on);
+  }
+  function loadPrefs() {
+    try { applyIncludeRecent(localStorage.getItem("wfd.includeRecent") === "1"); } catch (e) {}
+  }
+  function savePrefs() {
+    try { localStorage.setItem("wfd.includeRecent", state.includeRecent ? "1" : "0"); } catch (e) {}
+  }
+  $("include-recent").addEventListener("change", (e) => { applyIncludeRecent(e.target.checked); savePrefs(); });
+  function applySecret(on) { state.secret = !!on; $("secret-mode").checked = !!on; }
+  $("secret-mode").addEventListener("change", (e) => { applySecret(e.target.checked); });
+  applySecret(false);
+  const setSettings = (open) => { $("settings-panel").hidden = !open; $("settings-btn").setAttribute("aria-expanded", String(open)); };
+  $("settings-btn").addEventListener("click", () => setSettings($("settings-panel").hidden));
+  document.addEventListener("click", (e) => { if (!$("settings-panel").hidden && !e.target.closest(".settings")) setSettings(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("settings-panel").hidden) { setSettings(false); $("settings-btn").focus(); } });
+  $("form").addEventListener("submit", submitForm);
+  $("f-cancel").addEventListener("click", () => keepRowInPlace(state.editingId, resetForm));
+  $("f-next").addEventListener("click", () => { if ($("form").reportValidity()) submitForm(null, true); });
+  $("cuisine-add").addEventListener("click", () => { addTypedCuisines(); $("f-cuisine-new").focus(); });
+  $("f-cuisine-new").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); addTypedCuisines(); } });
+  $("place-add").addEventListener("click", () => { addTypedPlaces(); $("f-place").focus(); });
+  $("f-place").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); addTypedPlaces(); } });
+  $("clear-examples").addEventListener("click", async () => {
+    for (const m of state.items.filter((x) => x.example)) await store.removeMeal(m.id);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.code !== "Space") return;
+    const t = e.target;
+    if (t && (t.closest("input, select, textarea, button, a, [role=button], .picker"))) return;
+    e.preventDefault();
+    spin();
+  });
+
+  buildReels();
+  resetForm();
+
+  (async () => {
+    let fb = null, db = null;
+    const cfg = window.FIREBASE_CONFIG;
+    if (cfg && cfg.apiKey && !/^PASTE/.test(cfg.apiKey)) {
+      try {
+        const V = "10.12.2";
+        const app = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+        fb = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+        db = fb.getFirestore(app.initializeApp(cfg));
+      } catch (e) { fb = null; db = null; }
+    }
+    if (db) {
+      store = remoteStore(fb, db);
+    } else {
+      store = localStore();
+      setStatus(cfg && cfg.apiKey && !/^PASTE/.test(cfg.apiKey)
+        ? "Couldn't reach the shared list, so this is a preview saved only in this browser. Check your connection and reload."
+        : "Preview mode: this list is saved only in this browser. Add your Firebase settings to config.js to share it.");
+    }
+    loadPrefs();
+    store.start();
+  })();
+})();
+</script>
+</body>
+</html>

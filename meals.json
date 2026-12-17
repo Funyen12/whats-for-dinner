@@ -1,0 +1,623 @@
+[
+ {
+  "id": "home-avocado-curry-chicken",
+  "createdAt": 1794820000020,
+  "cuisine": "Asian, Indian, Soul food",
+  "effort": "Medium",
+  "mode": "in",
+  "name": "Avocado Curry Chicken",
+  "notes": ""
+ },
+ {
+  "id": "home-baked-potato-soup",
+  "createdAt": 1794820000021,
+  "cuisine": "Soup & chili",
+  "effort": "High",
+  "mode": "in",
+  "name": "Baked Potato Soup",
+  "notes": ""
+ },
+ {
+  "id": "tpikzx8p04t1xbf2q0hb",
+  "createdAt": 1797438509598,
+  "cuisine": "American, Burgers",
+  "effort": "Medium",
+  "mode": "in",
+  "name": "Burgers",
+  "notes": ""
+ },
+ {
+  "id": "home-butternut-squash-pasta-pancetta",
+  "createdAt": 1794820000009,
+  "cuisine": "Italian",
+  "effort": "Low",
+  "mode": "in",
+  "name": "Butternut Squash Pasta & Pancetta",
+  "notes": ""
+ },
+ {
+  "id": "3d0751vn0e1fsb5pwlh9",
+  "createdAt": 1797438546683,
+  "cuisine": "Soup & chili",
+  "effort": "High",
+  "mode": "in",
+  "name": "Butternut Squash Soup",
+  "notes": ""
+ },
+ {
+  "id": "home-charcuterie",
+  "createdAt": 1794820000027,
+  "cuisine": "Light & easy",
+  "effort": "Low",
+  "mode": "in",
+  "name": "Charcuterie",
+  "notes": ""
+ },
+ {
+  "id": "home-cheddar-ranch-chicken",
+  "createdAt": 1794820000013,
+  "cuisine": "American",
+  "effort": "Medium",
+  "mode": "in",
+  "name": "Cheddar Ranch Chicken",
+  "notes": ""
+ },
+ {
+  "id": "home-chicken-apple-sausage-rice",
+  "createdAt": 1794820000005,
+  "cuisine": "American",
+  "effort": "Low",
+  "mode": "in",
+  "name": "Chicken Apple Sausage & Rice",
+  "notes": ""
+ },
+ {
+  "id": "home-chicken-parm",
+  "createdAt": 1794820000001,
+  "cuisine": "Italian",
+  "effort": "Low",
+  "mode": "in",
+  "name": "Chicken Parm",
+  "notes": ""
+ },
+ {
+  "id": "home-chicken-teriyaki",
+  "createdAt": 1794820000007,
+  "cuisine": "Asian",
+  "effort": "Low",
+  "mode": "in",
+  "name": "Chicken Teriyaki",
+  "notes": ""
+ },
+ {
+  "id": "home-coronation-chicken-salad",
+  "createdAt": 1794820000026,
+  "cuisine": "Light & easy, Sandwiches",
+  "effort": "Low",
+  "mode": "in",
+  "name": "Coronation Chicken Salad",
+  "notes": ""
+ },
+ {
+  "id": "home-fajitas",
+  "createdAt": 1794820000015,
+  "cuisine": "Mexican, Tacos",
+  "effort": "Medium",
+  "mode": "in",
+  "name": "Fajitas",
+  "notes": ""
+ },
+ {
+  "id": "home-fish-tacos",
+  "createdAt": 1794820000008,
+  "cuisine": "Mexican, Tacos",
+  "effort": "Low",
+  "mode": "in",
+  "name": "Fish Tacos",
+  "notes": ""
+ },
+ {
+  "id": "home-frozen-pizza",
+  "createdAt": 1794820000012,
+  "cuisine": "Pizza",
+  "effort": "Low",
+  "mode": "in",
+  "name": "Frozen Pizza",
+  "notes": ""
+ },
+ {
+  "id": "home-hamburger-casserole",
+  "createdAt": 1794820000003,
+  "cuisine": "American",
+  "effort": "Low",
+  "mode": "in",
+  "name": "Hamburger Casserole",
+  "notes": ""
+ },
+ {
+  "id": "home-hawaiian-meatballs-rice",
+  "createdAt": 1794820000006,
+  "cuisine": "Asian",
+  "effort": "Low",
+  "mode": "in",
+  "name": "Hawaiian Meatballs & Rice",
+  "notes": ""
+ },
+ {
+  "id": "home-lemon-rosemary-chicken",
+  "createdAt": 1794820000019,
+  "cuisine": "American",
+  "effort": "Medium",
+  "mode": "in",
+  "name": "Lemon Rosemary Chicken",
+  "notes": ""
+ },
+ {
+  "id": "home-stuffed-pork-loin-log-sweet-potato",
+  "createdAt": 1794820000000,
+  "cuisine": "American",
+  "effort": "Low",
+  "mode": "in",
+  "name": "Log & Sweet Potato",
+  "notes": ""
+ },
+ {
+  "id": "home-pasta-bake",
+  "createdAt": 1794820000018,
+  "cuisine": "Italian",
+  "effort": "Medium",
+  "mode": "in",
+  "name": "Pasta Bake",
+  "notes": ""
+ },
+ {
+  "id": "home-rosemary-goat-cheese-biscuits",
+  "createdAt": 1794820000024,
+  "cuisine": "Brunch",
+  "effort": "Medium",
+  "mode": "in",
+  "name": "Rosemary Goat Cheese Biscuits",
+  "notes": ""
+ },
+ {
+  "id": "home-salmon",
+  "createdAt": 1794820000010,
+  "cuisine": "Seafood",
+  "effort": "Low",
+  "mode": "in",
+  "name": "Salmon",
+  "notes": ""
+ },
+ {
+  "id": "home-salmon-bake",
+  "createdAt": 1794820000016,
+  "cuisine": "Seafood",
+  "effort": "Medium",
+  "mode": "in",
+  "name": "Salmon Bake",
+  "notes": ""
+ },
+ {
+  "id": "home-smokies-rice",
+  "createdAt": 1794820000002,
+  "cuisine": "American",
+  "effort": "Low",
+  "mode": "in",
+  "name": "Smokies & Rice",
+  "notes": ""
+ },
+ {
+  "id": "home-tacos-burrito-bowls",
+  "createdAt": 1794820000004,
+  "cuisine": "Mexican",
+  "effort": "Low",
+  "mode": "in",
+  "name": "Tacos / Burrito bowls",
+  "notes": ""
+ },
+ {
+  "id": "home-tortellini-soup",
+  "createdAt": 1794820000023,
+  "cuisine": "Soup & chili",
+  "effort": "Medium",
+  "mode": "in",
+  "name": "Tortellini Soup",
+  "notes": ""
+ },
+ {
+  "id": "home-tortilla-pizzas",
+  "createdAt": 1794820000011,
+  "cuisine": "Pizza",
+  "effort": "Low",
+  "mode": "in",
+  "name": "Tortilla pizzas",
+  "notes": ""
+ },
+ {
+  "id": "home-waffles",
+  "createdAt": 1794820000025,
+  "cuisine": "Brunch",
+  "effort": "Low",
+  "mode": "in",
+  "name": "Waffles",
+  "notes": ""
+ },
+ {
+  "id": "home-white-chicken-chili",
+  "createdAt": 1794820000022,
+  "cuisine": "Soup & chili",
+  "effort": "High",
+  "mode": "in",
+  "name": "White Chicken Chili",
+  "notes": ""
+ },
+ {
+  "id": "home-white-enchiladas",
+  "createdAt": 1794820000017,
+  "cuisine": "Mexican",
+  "effort": "High",
+  "mode": "in",
+  "name": "White Enchiladas",
+  "notes": ""
+ },
+ {
+  "id": "home-wings",
+  "createdAt": 1794820000014,
+  "cuisine": "American",
+  "effort": "High",
+  "mode": "in",
+  "name": "Wings",
+  "notes": ""
+ },
+ {
+  "id": "bcs-aji",
+  "createdAt": 1794800000015,
+  "cuisine": "Sushi",
+  "mode": "out",
+  "name": "Aji",
+  "notes": "",
+  "place": "BCS"
+ },
+ {
+  "id": "bcs-another-broken-egg",
+  "createdAt": 1794800000002,
+  "cuisine": "Brunch",
+  "mode": "out",
+  "name": "Another Broken Egg",
+  "notes": "",
+  "place": "BCS"
+ },
+ {
+  "id": "bcs-baked-or-fried",
+  "createdAt": 1794800000000,
+  "cuisine": "American, Soul food",
+  "mode": "out",
+  "name": "Baked or Fried",
+  "notes": "",
+  "place": "BCS, To Go"
+ },
+ {
+  "id": "bcs-bavarian-brauhaus",
+  "createdAt": 1794800000023,
+  "cuisine": "Pub food",
+  "mode": "out",
+  "name": "Bavarian Brauhaus",
+  "notes": "",
+  "place": "BCS"
+ },
+ {
+  "id": "bcs-blue-baker",
+  "createdAt": 1794800000011,
+  "cuisine": "American, Brunch",
+  "mode": "out",
+  "name": "Blue Baker",
+  "notes": "",
+  "place": "BCS, To Go"
+ },
+ {
+  "id": "5m3utdla7k2kdfl0jipm",
+  "createdAt": 1794887844298,
+  "cuisine": "American, Burgers",
+  "mode": "out",
+  "name": "Cadillac Ranch",
+  "notes": "Lake Bryan",
+  "place": "BCS"
+ },
+ {
+  "id": "bcs-caffe-capri",
+  "createdAt": 1794800000024,
+  "cuisine": "Italian",
+  "mode": "out",
+  "name": "Caffe Capri",
+  "notes": "",
+  "place": "BCS"
+ },
+ {
+  "id": "bcs-carneys",
+  "createdAt": 1794800000027,
+  "cuisine": "American, Burgers, Pub food",
+  "mode": "out",
+  "name": "Carney’s",
+  "notes": "",
+  "place": "BCS"
+ },
+ {
+  "id": "bcs-chef-caos",
+  "createdAt": 1794800000016,
+  "cuisine": "Chinese, Asian",
+  "mode": "out",
+  "name": "Chef Cao’s",
+  "notes": "",
+  "place": "BCS, To Go"
+ },
+ {
+  "id": "bcs-chicken-salad-chick",
+  "createdAt": 1794820100001,
+  "cuisine": "Light & easy, American, Brunch",
+  "mode": "out",
+  "name": "Chicken Salad Chick",
+  "notes": "",
+  "place": "BCS, To Go"
+ },
+ {
+  "id": "bcs-chuys",
+  "createdAt": 1794800000007,
+  "cuisine": "Mexican",
+  "mode": "out",
+  "name": "Chuy's",
+  "notes": "",
+  "place": "BCS, To Go"
+ },
+ {
+  "id": "bcs-coopers",
+  "createdAt": 1794800000006,
+  "cuisine": "BBQ",
+  "mode": "out",
+  "name": "Cooper’s",
+  "notes": "",
+  "place": "BCS"
+ },
+ {
+  "id": "near-damianos-cucina-italiana",
+  "createdAt": 1794810000004,
+  "cuisine": "Italian",
+  "mode": "out",
+  "name": "Damiano’s Cucina Italiana",
+  "notes": "Navasota. Small family-run spot. Dinner only, Wed–Sat.",
+  "place": "Weekend Drive"
+ },
+ {
+  "id": "bcs-double-daves",
+  "createdAt": 1794800000008,
+  "cuisine": "Pizza",
+  "mode": "out",
+  "name": "Double Daves",
+  "notes": "",
+  "place": "BCS, To Go"
+ },
+ {
+  "id": "h62gt1j9t1p54a3zmua0",
+  "createdAt": 1794886254610,
+  "cuisine": "American, Burgers, Pub food, Southern",
+  "mode": "out",
+  "name": "Feed Barn",
+  "notes": "",
+  "place": "BCS"
+ },
+ {
+  "id": "bcs-first-watch",
+  "createdAt": 1794800000001,
+  "cuisine": "Brunch",
+  "mode": "out",
+  "name": "First Watch",
+  "notes": "",
+  "place": "BCS"
+ },
+ {
+  "id": "bcs-fridas",
+  "createdAt": 1794800000005,
+  "cuisine": "Mexican, Brunch",
+  "mode": "out",
+  "name": "Frida’s",
+  "notes": "",
+  "place": "BCS"
+ },
+ {
+  "id": "bcs-javis",
+  "createdAt": 1794800000017,
+  "cuisine": "Mexican",
+  "mode": "out",
+  "name": "Javi’s",
+  "notes": "",
+  "place": "BCS"
+ },
+ {
+  "id": "near-johnny-rebs-dixie-cafe",
+  "createdAt": 1794810000007,
+  "cuisine": "Southern",
+  "mode": "out",
+  "name": "Johnny Reb's Dixie Cafe",
+  "notes": "Hearne. Chicken and dumplings, fried catfish.",
+  "place": "Weekend Drive"
+ },
+ {
+  "id": "rxizxl1fx1212tjj4m3h",
+  "createdAt": 1797448762361,
+  "cuisine": "Pizza",
+  "mode": "out",
+  "name": "Little Caesar's",
+  "notes": "",
+  "place": "BCS, To Go"
+ },
+ {
+  "id": "bcs-marfa-texas-kitchen",
+  "createdAt": 1794800000019,
+  "cuisine": "American, Brunch, Southern",
+  "mode": "out",
+  "name": "Marfa Texas Kitchen",
+  "notes": "",
+  "place": "BCS"
+ },
+ {
+  "id": "bcs-napa-flats",
+  "createdAt": 1794800000014,
+  "cuisine": "American, Brunch, Light & easy, Pizza",
+  "mode": "out",
+  "name": "Napa Flats",
+  "notes": "",
+  "place": "BCS"
+ },
+ {
+  "id": "bcs-proudest-monkey",
+  "createdAt": 1794800000021,
+  "cuisine": "Burgers, American, Pub food",
+  "mode": "out",
+  "name": "Proudest Monkey",
+  "notes": "",
+  "place": "BCS"
+ },
+ {
+  "id": "near-rail-rye",
+  "createdAt": 1794810000002,
+  "cuisine": "American",
+  "mode": "out",
+  "name": "Rail & Rye",
+  "notes": "Navasota. Upscale, rooftop seating and cocktails. Closed Sun.",
+  "place": "Weekend Drive"
+ },
+ {
+  "id": "near-red-board-tavern-table",
+  "createdAt": 1794810000001,
+  "cuisine": "American",
+  "mode": "out",
+  "name": "Red Board Tavern & Table",
+  "notes": "Navasota. Chicken fried steak; weekend brunch. Closed Mon–Tue.",
+  "place": "Weekend Drive"
+ },
+ {
+  "id": "bcs-rx-pizza",
+  "createdAt": 1794800000025,
+  "cuisine": "Pizza",
+  "mode": "out",
+  "name": "Rx Pizza",
+  "notes": "",
+  "place": "BCS"
+ },
+ {
+  "id": "bcs-schlotzkys",
+  "createdAt": 1794820100000,
+  "cuisine": "American, Sandwiches",
+  "mode": "out",
+  "name": "Schlotzky’s",
+  "notes": "",
+  "place": "BCS, To Go"
+ },
+ {
+  "id": "bcs-snooze",
+  "createdAt": 1794800000010,
+  "cuisine": "Brunch",
+  "mode": "out",
+  "name": "Snooze",
+  "notes": "",
+  "place": "BCS"
+ },
+ {
+  "id": "near-sodolaks-original-country-inn",
+  "createdAt": 1794810000000,
+  "cuisine": "Southern, American, Burgers, Pub food",
+  "mode": "out",
+  "name": "Sodolak's Original Country Inn",
+  "notes": "Snook. Famous chicken fried steak. Even the small is huge.",
+  "place": "BCS"
+ },
+ {
+  "id": "bcs-sunbeam-bagels",
+  "createdAt": 1794800000003,
+  "cuisine": "Brunch, Coffee, Light & easy",
+  "mode": "out",
+  "name": "Sunbeam Bagels",
+  "notes": "",
+  "place": "BCS"
+ },
+ {
+  "id": "bcs-taco-crave",
+  "createdAt": 1794800000022,
+  "cuisine": "Mexican",
+  "mode": "out",
+  "name": "Taco Crave",
+  "notes": "",
+  "place": "BCS, To Go"
+ },
+ {
+  "id": "bcs-taz",
+  "createdAt": 1794800000018,
+  "cuisine": "Indian",
+  "mode": "out",
+  "name": "Taz",
+  "notes": "",
+  "place": "BCS, To Go"
+ },
+ {
+  "id": "bcs-the-grove",
+  "createdAt": 1794800000020,
+  "cuisine": "Pizza, Pub food, American",
+  "mode": "out",
+  "name": "The Grove",
+  "notes": "",
+  "place": "BCS"
+ },
+ {
+  "id": "bcs-the-owl",
+  "createdAt": 1794800000026,
+  "cuisine": "Burgers, Pub food, American",
+  "mode": "out",
+  "name": "The Owl",
+  "notes": "",
+  "place": "BCS"
+ },
+ {
+  "id": "bcs-the-station",
+  "createdAt": 1794800000013,
+  "cuisine": "BBQ, Burgers, Pub food, American",
+  "mode": "out",
+  "name": "The Station",
+  "notes": "",
+  "place": "BCS"
+ },
+ {
+  "id": "bcs-the-wild-grain-cafe",
+  "createdAt": 1794800000004,
+  "cuisine": "Brunch, Coffee, Light & easy, Sandwiches",
+  "mode": "out",
+  "name": "The Wild Grain Cafe",
+  "notes": "",
+  "place": "BCS"
+ },
+ {
+  "id": "bcs-torchys",
+  "createdAt": 1794800000009,
+  "cuisine": "Tacos, Mexican",
+  "mode": "out",
+  "name": "Torchy’s",
+  "notes": "",
+  "place": "BCS"
+ },
+ {
+  "id": "near-wildflyer-kitchen-and-taps",
+  "createdAt": 1794810000003,
+  "cuisine": "Pub food",
+  "mode": "out",
+  "name": "WildFlyer Kitchen and Taps",
+  "notes": "Navasota. Mead and beer made on site. Closed Mon–Tue.",
+  "place": "Weekend Drive"
+ },
+ {
+  "id": "bcs-wings-n-more",
+  "createdAt": 1794800000012,
+  "cuisine": "Pub food",
+  "mode": "out",
+  "name": "Wings N More",
+  "notes": "",
+  "place": "BCS, To Go"
+ }
+]
