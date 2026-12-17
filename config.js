@@ -1,10 +1,10 @@
-// Paste your Firebase web app settings here (Firebase console → Project settings → Your apps → Config).
+// Firebase web app settings for the "whats-for-dinner-527d3" project.
 // These values are meant to be public; the Firestore rules decide what can be changed.
 window.FIREBASE_CONFIG = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.appspot.com",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyCHaa_yIBeBF0ainmFz5hf7b0Zk3Pu1W4I",
+  authDomain: "whats-for-dinner-527d3.firebaseapp.com",
+  projectId: "whats-for-dinner-527d3",
+  storageBucket: "whats-for-dinner-527d3.firebasestorage.app",
+  messagingSenderId: "528652389480",
+  appId: "1:528652389480:web:be6dbc27836e8a76943fdd"
 };
