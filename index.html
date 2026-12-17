@@ -256,6 +256,7 @@ ul.items li { transition: background .6s; }
 .enjoy-again:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 .welcome-title { font-size: clamp(2.6rem, 14vw, 4.4rem); }
 .enjoy-back { margin-top: 24px; background: transparent; border: 2px solid var(--chrome); color: var(--chrome); border-radius: 999px; padding: 6px 22px; font-weight: 800; }
+body:not(.editing) .drawer, body:not(.editing) #recent { display: none !important; }
 @media (max-width: 375px) { header .mode button { padding: 4px 9px; font-size: .8rem; } }
 @media (min-width: 521px) { .tag-short, .mini-lock { display: none; } }
 </style>
@@ -283,6 +284,10 @@ ul.items li { transition: background .6s; }
           <div class="setting">
             <label class="recent-toggle" for="include-recent"><input type="checkbox" id="include-recent"> Include recent picks</label>
             <p>When on, Spin can land on meals you picked in the last 4 days.</p>
+          </div>
+          <div class="setting">
+            <label class="recent-toggle" for="edit-list"><input type="checkbox" id="edit-list" autocomplete="off"> Edit the list</label>
+            <p>Shows the list below the machine so you can add, change or remove restaurants and meals.</p>
           </div>
           <div class="setting">
             <label class="recent-toggle" for="secret-mode"><input type="checkbox" id="secret-mode" autocomplete="off"> Secret Mode 👀</label>
@@ -1174,6 +1179,11 @@ ul.items li { transition: background .6s; }
   $("include-recent").addEventListener("change", (e) => { applyIncludeRecent(e.target.checked); savePrefs(); });
   function applySecret(on) { state.secret = !!on; $("secret-mode").checked = !!on; }
   $("secret-mode").addEventListener("change", (e) => { applySecret(e.target.checked); });
+  $("edit-list").checked = false;
+  $("edit-list").addEventListener("change", (e) => {
+    document.body.classList.toggle("editing", e.target.checked);
+    if (e.target.checked) { setSettings(false); document.querySelector(".drawer").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); }
+  });
   applySecret(false);
   const setSettings = (open) => { $("settings-panel").hidden = !open; $("settings-btn").setAttribute("aria-expanded", String(open)); };
   $("settings-btn").addEventListener("click", () => setSettings($("settings-panel").hidden));
