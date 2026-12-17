@@ -260,9 +260,52 @@ body:not(.editing) .drawer, body:not(.editing) #recent { display: none !importan
 .result.pick, .result.decided { display: none !important; }
 .machine.picked .spin-deco { display: none; }
 .machine.picked .ctrl-thumb { display: grid; }
+
+/* ---- Polish (Dec 17): motion ---- */
+/* bulbs: slow chase at rest, fast blink while spinning */
+.bulbs i { animation: chase 2.4s steps(1) infinite; }
+.bulbs i:nth-child(3n+2) { animation-delay: -.8s; }
+.bulbs i:nth-child(3n) { animation-delay: -1.6s; }
+@keyframes chase { 0% { background: var(--mustard); } 33%, 100% { background: var(--chrome); } }
+.spinning .bulbs i { animation-delay: 0s; }
+/* fork and knife beside Spin: ink outline, lean outward (away from the button) now and then, drum while spinning */
+.spin-deco { overflow: visible; filter: drop-shadow(2px 3px 0 var(--ink)); transform-origin: 50% 90%; transition: transform .45s cubic-bezier(.35,1.35,.5,1); }
+.controls.lean #deco-fork { transform: rotate(-16deg) translateX(-3px); }
+.controls.lean #deco-knife { transform: rotate(16deg) translateX(3px); }
+.spinning .spin-deco { animation: drum .16s ease-in-out infinite alternate; }
+.spinning #deco-knife { animation-delay: .08s; }
+@keyframes drum { from { translate: 0 0; } to { translate: 0 -5px; } }
+/* reels: thunk into place */
+.window.land { animation: land .45s cubic-bezier(.3,1.6,.5,1); }
+@keyframes land { 0% { transform: translateY(-7px); } 60% { transform: translateY(3px); } 100% { transform: none; } }
+/* full-screen pages: crossed fork and knife (fork on top), chasing bulb border */
+.utensils { --u: 76px; position: relative; display: block; width: var(--u); height: var(--u); margin-top: 10px; color: var(--chrome); }
+.welcome-card .utensils, #welcome .utensils { --u: 92px; }
+.utensils svg { position: absolute; top: 0; height: 100%; width: auto; overflow: visible; filter: drop-shadow(3px 4px 0 var(--ink)); transition: transform .5s cubic-bezier(.35,1.35,.5,1); }
+.utensils .u-fork { left: 0; z-index: 1; }
+.utensils .u-knife { right: 0; }
+.utensils.crossed .u-fork { transform: translateX(calc(var(--u) * .3)) rotate(-40deg); }
+.utensils.crossed .u-knife { transform: translateX(calc(var(--u) * -.33)) rotate(40deg); }
+.utensils.enter .u-fork { animation: fork-in .8s cubic-bezier(.3,1.25,.5,1) both; }
+.utensils.enter .u-knife { animation: knife-in .8s cubic-bezier(.3,1.25,.5,1) both; }
+@keyframes fork-in { from { transform: translate(calc(var(--u) * -.9), calc(var(--u) * -.4)) rotate(-220deg) scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes knife-in { from { transform: translate(calc(var(--u) * .9), calc(var(--u) * -.4)) rotate(220deg) scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.enjoy .frame { position: absolute; inset: 0; pointer-events: none; }
+.enjoy .frame i { position: absolute; width: 16px; height: 16px; margin: -8px; border-radius: 50%; border: 2.5px solid var(--ink); background: #f4b9b1; animation: frame-bulb 1.8s linear infinite; }
+.enjoy .frame i.p1 { animation-delay: -1.2s; }
+.enjoy .frame i.p2 { animation-delay: -.6s; }
+@keyframes frame-bulb { 0%, 33% { background: var(--mustard); } 34%, 100% { background: #f4b9b1; } }
+.enjoy-card { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .bulbs i, .spin-deco, .enjoy .frame i, .utensils.enter svg { animation: none !important; }
+  .spin-deco, .utensils svg { transition: none; }
+  .window.land { animation: none; }
+}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="ut-ol" x="-30%" y="-15%" width="160%" height="130%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.2" result="d"/><feFlood flood-color="#1d1a1f"/><feComposite in2="d" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>
+
 <div class="wrap">
   <header>
     <div>
@@ -308,11 +351,11 @@ body:not(.editing) .drawer, body:not(.editing) #recent { display: none !importan
     </div>
     <div class="reels" id="reels"></div>
     <div class="controls">
-      <svg class="spin-deco" viewBox="2 0 50 100" aria-hidden="true"><g fill="currentColor"><rect x="4" y="2" width="12" height="40" rx="6"/><rect x="21" y="2" width="12" height="40" rx="6"/><rect x="38" y="2" width="12" height="40" rx="6"/><path d="M4 34 H50 V44 C50 54 42 59 35 60 L35 92 C35 99 19 99 19 92 L19 60 C12 59 4 54 4 44 Z"/></g></svg>
+      <svg class="spin-deco" id="deco-fork" viewBox="2 0 50 100" aria-hidden="true"><g fill="currentColor" filter="url(#ut-ol)"><rect x="4" y="2" width="12" height="40" rx="6"/><rect x="21" y="2" width="12" height="40" rx="6"/><rect x="38" y="2" width="12" height="40" rx="6"/><path d="M4 34 H50 V44 C50 54 42 59 35 60 L35 92 C35 99 19 99 19 92 L19 60 C12 59 4 54 4 44 Z"/></g></svg>
       <button type="button" class="thumb down ctrl-thumb" id="t-down" aria-label="Not tonight" title="Not tonight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></button>
       <button type="button" class="spin" id="spin">Spin</button>
       <button type="button" class="thumb up ctrl-thumb" id="t-up" aria-label="We're going!" title="We're going!"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></button>
-      <svg class="spin-deco" viewBox="58 0 38 100" aria-hidden="true"><path fill="currentColor" d="M62 2 C86 6 94 34 90 60 L82 60 L82 92 C82 99 66 99 66 92 L66 60 L62 60 Z"/></svg>
+      <svg class="spin-deco" id="deco-knife" viewBox="58 0 38 100" aria-hidden="true"><path fill="currentColor" filter="url(#ut-ol)" d="M62 2 C86 6 94 34 90 60 L82 60 L82 92 C82 99 66 99 66 92 L66 60 L62 60 Z"/></svg>
     </div>
     <div class="result" id="result" hidden aria-live="polite"></div>
   </section>
@@ -382,21 +425,21 @@ body:not(.editing) .drawer, body:not(.editing) #recent { display: none !importan
   <div class="enjoy-card">
     <p class="enjoy-top">Bon Appétit!</p>
     <h2 class="enjoy-name" id="enjoy-name"></h2>
-    <svg class="enjoy-deco" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor"><rect x="6" y="2" width="9" height="40" rx="4.5"/><rect x="19" y="2" width="9" height="40" rx="4.5"/><rect x="32" y="2" width="9" height="40" rx="4.5"/><path d="M6 34 H41 V44 C41 52 35 57 29 58 L29 92 C29 99 18 99 18 92 L18 58 C12 57 6 52 6 44 Z"/><path d="M62 2 C86 6 94 34 90 60 L82 60 L82 92 C82 99 66 99 66 92 L66 60 L62 60 Z"/></g></svg>
+    <span class="utensils" aria-hidden="true"><svg class="u-fork" viewBox="4 0 39 100"><g fill="currentColor" filter="url(#ut-ol)"><rect x="6" y="2" width="9" height="40" rx="4.5"/><rect x="19" y="2" width="9" height="40" rx="4.5"/><rect x="32" y="2" width="9" height="40" rx="4.5"/><path d="M6 34 H41 V44 C41 52 35 57 29 58 L29 92 C29 99 18 99 18 92 L18 58 C12 57 6 52 6 44 Z"/></g></svg><svg class="u-knife" viewBox="60 0 34 100"><g fill="currentColor" filter="url(#ut-ol)"><path d="M62 2 C86 6 94 34 90 60 L82 60 L82 92 C82 99 66 99 66 92 L66 60 L62 60 Z"/></g></svg></span>
     <button type="button" class="enjoy-back" id="enjoy-back">Back</button>
   </div>
 </div>
 <div class="enjoy" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
   <div class="enjoy-card">
     <h2 class="enjoy-name welcome-title" id="welcome-title">What's For Dinner?</h2>
-    <svg class="enjoy-deco" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor"><rect x="6" y="2" width="9" height="40" rx="4.5"/><rect x="19" y="2" width="9" height="40" rx="4.5"/><rect x="32" y="2" width="9" height="40" rx="4.5"/><path d="M6 34 H41 V44 C41 52 35 57 29 58 L29 92 C29 99 18 99 18 92 L18 58 C12 57 6 52 6 44 Z"/><path d="M62 2 C86 6 94 34 90 60 L82 60 L82 92 C82 99 66 99 66 92 L66 60 L62 60 Z"/></g></svg>
+    <span class="utensils" aria-hidden="true"><svg class="u-fork" viewBox="4 0 39 100"><g fill="currentColor" filter="url(#ut-ol)"><rect x="6" y="2" width="9" height="40" rx="4.5"/><rect x="19" y="2" width="9" height="40" rx="4.5"/><rect x="32" y="2" width="9" height="40" rx="4.5"/><path d="M6 34 H41 V44 C41 52 35 57 29 58 L29 92 C29 99 18 99 18 92 L18 58 C12 57 6 52 6 44 Z"/></g></svg><svg class="u-knife" viewBox="60 0 34 100"><g fill="currentColor" filter="url(#ut-ol)"><path d="M62 2 C86 6 94 34 90 60 L82 60 L82 92 C82 99 66 99 66 92 L66 60 L62 60 Z"/></g></svg></span>
     <button type="button" class="enjoy-again" id="welcome-go">Continue</button>
   </div>
 </div>
 <div class="enjoy" id="nope" role="dialog" aria-modal="true" aria-labelledby="nope-title" hidden>
   <div class="enjoy-card">
     <h2 class="enjoy-name" id="nope-title">Not Feeling It?</h2>
-    <svg class="enjoy-deco" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor"><rect x="6" y="2" width="9" height="40" rx="4.5"/><rect x="19" y="2" width="9" height="40" rx="4.5"/><rect x="32" y="2" width="9" height="40" rx="4.5"/><path d="M6 34 H41 V44 C41 52 35 57 29 58 L29 92 C29 99 18 99 18 92 L18 58 C12 57 6 52 6 44 Z"/><path d="M62 2 C86 6 94 34 90 60 L82 60 L82 92 C82 99 66 99 66 92 L66 60 L62 60 Z"/></g></svg>
+    <span class="utensils" aria-hidden="true"><svg class="u-fork" viewBox="4 0 39 100"><g fill="currentColor" filter="url(#ut-ol)"><rect x="6" y="2" width="9" height="40" rx="4.5"/><rect x="19" y="2" width="9" height="40" rx="4.5"/><rect x="32" y="2" width="9" height="40" rx="4.5"/><path d="M6 34 H41 V44 C41 52 35 57 29 58 L29 92 C29 99 18 99 18 92 L18 58 C12 57 6 52 6 44 Z"/></g></svg><svg class="u-knife" viewBox="60 0 34 100"><g fill="currentColor" filter="url(#ut-ol)"><path d="M62 2 C86 6 94 34 90 60 L82 60 L82 92 C82 99 66 99 66 92 L66 60 L62 60 Z"/></g></svg></span>
     <button type="button" class="enjoy-again" id="nope-again">Spin Again</button>
   </div>
 </div>
@@ -714,7 +757,12 @@ body:not(.editing) .drawer, body:not(.editing) #recent { display: none !importan
       const dur = 900 + i * 450;
       strip.style.transition = `transform ${dur}ms cubic-bezier(.15,.7,.25,1.04)`;
       strip.style.transform = `translateY(${-(seq.length - 3) * h}px)`;
-      setTimeout(() => { setStatic(i, target); resolve(); }, dur + 40);
+      setTimeout(() => {
+        setStatic(i, target);
+        const w = $("window-" + i);
+        if (w) { w.classList.remove("land"); void w.offsetWidth; w.classList.add("land"); setTimeout(() => w.classList.remove("land"), 600); }
+        resolve();
+      }, dur + 40);
     });
   }
 
@@ -1152,6 +1200,52 @@ body:not(.editing) .drawer, body:not(.editing) #recent { display: none !importan
   $("tab-out").addEventListener("click", () => setTab("out"));
   $("tab-in").addEventListener("click", () => setTab("in"));
   $("spin").addEventListener("click", spin);
+
+  // ---------- polish (Dec 17): fork and knife motion, bulb borders on the full-screen pages ----------
+  (() => {
+    const pages = ["welcome", "enjoy", "nope"].map((id) => $(id)).filter(Boolean);
+    function buildFrame(page) {
+      let fr = page.querySelector(".frame");
+      if (!fr) { fr = document.createElement("div"); fr.className = "frame"; fr.setAttribute("aria-hidden", "true"); page.prepend(fr); }
+      const W = page.clientWidth, H = page.clientHeight, inset = 18;
+      if (!W || !H) return;
+      const w = W - 2 * inset, h = H - 2 * inset, gap = 34;
+      const nx = Math.max(2, Math.round(w / gap)), ny = Math.max(2, Math.round(h / gap));
+      const pts = [];
+      for (let k = 0; k < nx; k++) pts.push([inset + w * k / nx, inset]);
+      for (let k = 0; k < ny; k++) pts.push([inset + w, inset + h * k / ny]);
+      for (let k = 0; k < nx; k++) pts.push([inset + w - w * k / nx, inset + h]);
+      for (let k = 0; k < ny; k++) pts.push([inset, inset + h - h * k / ny]);
+      fr.replaceChildren(...pts.map(([x, y], k) => { const b = document.createElement("i"); b.className = "p" + (k % 3); b.style.left = x + "px"; b.style.top = y + "px"; return b; }));
+    }
+    function enter(page) {
+      const u = page.querySelector(".utensils");
+      if (!u) return;
+      u.classList.remove("crossed", "enter");
+      if (reduceMotion()) return;
+      void u.offsetWidth;
+      u.classList.add("enter");
+      u.dataset.busy = "1";
+      setTimeout(() => { u.classList.remove("enter"); setTimeout(() => { delete u.dataset.busy; }, 900); }, 820);
+    }
+    pages.forEach((page) => {
+      buildFrame(page);
+      if (!page.hidden) enter(page);
+      new MutationObserver(() => { if (!page.hidden) { buildFrame(page); enter(page); } }).observe(page, { attributes: true, attributeFilter: ["hidden"] });
+    });
+    addEventListener("resize", () => pages.forEach((p) => { if (!p.hidden) buildFrame(p); }));
+    let beat = 0;
+    setInterval(() => {
+      beat++;
+      if (reduceMotion()) return;
+      pages.forEach((page) => {
+        const u = page.querySelector(".utensils");
+        if (!page.hidden && u && !u.dataset.busy) u.classList.toggle("crossed");
+      });
+      const controls = document.querySelector(".controls"), machine = $("machine");
+      if (controls) controls.classList.toggle("lean", beat % 2 === 1 && !machine.classList.contains("spinning") && !machine.classList.contains("picked"));
+    }, 1600);
+  })();
   const closeEnjoy = () => { $("enjoy").hidden = true; $("spin").focus(); };
   $("enjoy-back").addEventListener("click", closeEnjoy);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("enjoy").hidden) closeEnjoy(); });
@@ -1159,7 +1253,7 @@ body:not(.editing) .drawer, body:not(.editing) #recent { display: none !importan
   $("t-down").addEventListener("click", () => { if (state.current && !state.spinning) { state.vetoed.add(state.current.id); $("result").hidden = true; clearPick(); $("nope").hidden = false; $("nope-again").focus(); } });
   $("welcome-go").addEventListener("click", () => { $("welcome").hidden = true; $("spin").focus({ preventScroll: true }); });
   document.addEventListener("keydown", (e) => { if (!$("welcome").hidden && (e.key === "Enter" || e.key === " ") && e.target === document.body) { e.preventDefault(); e.stopImmediatePropagation(); $("welcome-go").click(); } });
-  $("nope-again").addEventListener("click", () => { $("nope").hidden = true; spin(); });
+  $("nope-again").addEventListener("click", () => { $("nope").hidden = true; $("spin").focus({ preventScroll: true }); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("nope").hidden) { $("nope").hidden = true; $("spin").focus(); } });
   $("show-matches").addEventListener("change", (e) => {
     if (e.target.checked) { setSettings(false); showMatches(); } else { $("result").hidden = true; }
